@@ -336,15 +336,32 @@ export class GitCMS {
    * Memicu workflow_dispatch secara manual
    */
   async triggerWorkflow(workflowId, inputs = {}) {
+    const ref = this.branch || 'main';
+    const payload = { ref };
+    const hasInputs = inputs && typeof inputs === 'object' && Object.keys(inputs).length > 0;
+    if (hasInputs) payload.inputs = inputs;
     const res = await fetch(
       `${this.apiBase}/repos/${this.owner}/${this.repo}/actions/workflows/${workflowId}/dispatches`,
       {
         method: 'POST',
         headers: this._headers(true),
-        body: JSON.stringify({ ref: this.branch, inputs })
+        body: JSON.stringify(payload)
       }
     );
-    if (!res.ok) throw new Error(`Gagal memicu workflow (${res.status})`);
+    if (!res.ok) {
+      let detail = '';
+      try {
+        const data = await res.json();
+        if (data && data.message) detail = data.message;
+        if (data && Array.isArray(data.errors) && data.errors.length) {
+          const extra = data.errors
+            .map((e) => (typeof e === 'string' ? e : (e && (e.message || e.code)) || ''))
+            .filter(Boolean);
+          if (extra.length) detail += `${detail ? ': ' : ''}${extra.join(', ')}`;
+        }
+      } catch { /* body kosong / bukan JSON */ }
+      throw new Error(`Gagal memicu workflow (${res.status}, ref ${ref})${detail ? `: ${detail}` : ''}`);
+    }
     return true;
   }
 }

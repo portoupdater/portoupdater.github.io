@@ -606,6 +606,20 @@
       return 'Data di repositori sudah berubah sejak terakhir dimuat. Muat ulang data lalu coba lagi.';
     }
     if (/gagal memuat daftar workflow/i.test(msg)) return 'Daftar workflow tidak dapat dimuat. Pastikan PAT memiliki izin Actions (Read).';
+    const wf = msg.match(/gagal memicu workflow \((\d+), ref ([^)]+)\)(?:: ([\s\S]*))?/i);
+    if (wf) {
+      const status = Number(wf[1]);
+      const ref = wf[2].trim();
+      const detail = (wf[3] || '').trim();
+      if (status === 401) return 'Token tidak valid atau sudah kedaluwarsa. Periksa kembali PAT workspace.';
+      if (status === 403) return 'Token tidak punya izin untuk memicu workflow. Beri izin Actions (Read & Write) pada PAT, atau gunakan token classic dengan scope repo.';
+      if (status === 404) return `Workflow tidak ditemukan di branch ${ref}. Pastikan file workflow ada di branch itu dan GitHub Actions aktif di repo.`;
+      if (/no ref found|ref .* does not exist|reference does not exist/i.test(detail)) return `Branch "${ref}" tidak ada di repo target. Perbaiki kolom branch di pengaturan workspace.`;
+      if (/workflow is disabled|disabled/i.test(detail)) return 'Workflow sedang nonaktif di GitHub. Aktifkan dulu di tab Actions repo target.';
+      if (/does not have .*workflow_dispatch|workflow_dispatch/i.test(detail)) return `Workflow terpilih tidak punya trigger workflow_dispatch di branch ${ref}. Tambahkan "workflow_dispatch:" di file workflow pada branch itu.`;
+      if (/unexpected inputs|invalid input/i.test(detail)) return `Workflow menolak input yang dikirim: ${detail}. Perbaiki JSON Inputs atau kosongkan.`;
+      return `Workflow gagal dipicu di branch ${ref} (HTTP ${status}). Detail dari GitHub: ${detail || 'tanpa pesan'}.`;
+    }
     if (/gagal memicu workflow/i.test(msg)) return 'Workflow tidak dapat dipicu. Pastikan workflow punya trigger workflow_dispatch dan aktif di branch target.';
     if (/gagal mengunggah media/i.test(msg)) return 'Gambar gagal diunggah. Pastikan ukuran file wajar dan PAT punya izin Contents (Read & Write).';
     return msg;
