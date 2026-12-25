@@ -52,7 +52,8 @@
 3. **Tidak Ada Autosave** — Semua perubahan konten (termasuk item daftar dan unggahan gambar/PDF) ditahan di layar sebagai draft dan hanya di-commit saat tombol **Simpan Perubahan** diklik. Ini mencegah commit dan build CI berulang kali (anti-spam GitHub Actions).
 4. **Isolasi keamanan** — Setiap workspace memakai Fine-Grained PAT sendiri dengan izin minimal (`Contents` dan `Actions` Read & Write) yang dibatasi ke repositori target.
 5. **Cross-Repo Preview** — Karena admin dan website berada di domain berbeda, setiap workspace menyimpan `liveUrl` untuk menampilkan gambar relatif dengan benar (fallback ke GitHub Raw jika belum ter-deploy).
-6. **Git sebagai sumber kebenaran** — Simpan konten = commit ke repo target. Riwayat perubahan, rollback, dan deploy sepenuhnya mengikuti alur Git/GitHub.
+6. **Git sebagai sumber kebenaran** - Simpan konten = commit ke repo target. Riwayat perubahan, rollback, dan deploy sepenuhnya mengikuti alur Git/GitHub.
+7. **Tahan data kosong** - Semua field bersifat opsional. Panel tidak menghapus key yang tidak terdaftar di skema, dan website publik wajib menormalkan nilai kosong/salah tipe, melewati item daftar yang kosong, serta memakai fallback yang aman.
 
 ---
 
@@ -185,6 +186,16 @@ Contoh lengkap yang menunjukkan koleksi dengan gambar, PDF, galeri, dan koleksi 
 - Koleksi `projects` boleh punya field `image`, boleh juga tidak. Koleksi `experience` boleh tanpa gambar sama sekali. Halaman root (`profile`) boleh tanpa avatar. Website publik cukup menangani nilai kosong (mis. sembunyikan elemen gambar atau pakai placeholder).
 - Key yang ada di JSON tetapi tidak didaftarkan di `schema.json` **tidak dihapus**. Panel mempertahankan data asli objek/array tersebut saat menyimpan. Jadi struktur bersarang (mis. blok `body`, `coverVideo`, `socials`) tetap aman selama tidak diedit dari panel.
 
+#### Judul item daftar & ketahanan data kosong
+
+- `itemLabel` dipakai sebagai judul item di daftar admin. Jika field tersebut kosong, panel otomatis mencoba field pasangan bilingual (`_en`/`_id`), field umum (`title`, `name`, `judul`, `nama`), lalu field `text`/`textarea` lain yang terisi. Fallback `"Item N"` hanya muncul jika item benar-benar tidak punya teks.
+- Subtitle item tidak menampilkan ulang field yang sudah dipakai sebagai judul.
+- Website publik wajib memperlakukan semua field sebagai opsional: `""`, `[]`, `null`, atau key yang hilang harus aman. Normalisasi data di satu helper/modul batas konten sebelum dirender.
+- Item daftar yang kosong (mis. hanya berisi `slug`/`id` tanpa konten) harus dilewati agar tidak menjadi kartu kosong. Field opsional yang kosong pada item valid disembunyikan.
+- Jangan mengasumsikan array selalu punya panjang tertentu (galeri, fase, gambar, dsb.) dan jangan menampilkan section/elemen kosong.
+- Website bilingual harus melakukan fallback `_en`/`_id` saat bahasa aktif kosong, termasuk ketika toggle bahasa.
+- Validasi nilai khusus: angka di-clamp, boolean dibaca aman, serta email/URL/timezone kosong atau tidak valid tidak boleh membuat halaman crash.
+
 ---
 
 ## Alur Kerja
@@ -264,10 +275,24 @@ Buka `http://localhost:3000` (ubah port lewat variabel lingkungan `PORT`). Panel
 
 1. Buat repositori baru (mis. `nama.github.io` atau `porto-baru`) dan aktifkan GitHub Pages.
 2. Salin `core/git-cms.js` ke repo baru, lalu buat `data/schema.json` sesuai kebutuhan (gunakan contoh di atas).
-3. Buat halaman `index.html` yang membaca file JSON koleksi (mode public `getJSON(path, true)` atau `fetch('./data/...')`) dan tangani nilai kosong untuk gambar/file/galeri.
+3. Buat halaman `index.html` yang membaca file JSON koleksi (mode public `getJSON(path, true)` atau `fetch('./data/...')`) dan terapkan kontrak ketahanan data:
+   - Normalisasi semua JSON di satu helper sebelum dirender (string, list, angka, boolean, record).
+   - Lewati item daftar yang kosong; sembunyikan elemen/section kosong; jangan indeks array tanpa fallback.
+   - Sediakan fallback judul/kategori dan fallback bilingual `_en`/`_id` jika mendukung dua bahasa.
+   - Jangan hardcode jumlah item atau konten yang dikelola panel.
 4. Ikuti langkah detail di `Panduan lengkap (Jangan dihapus)/panduan-create-porto-baru.md`.
 5. Buat Fine-Grained PAT untuk repo tersebut (`Contents` & `Actions` Read & Write).
 6. Tambahkan repo sebagai workspace di panel admin. Jika `data/schema.json` belum ada, panel menawarkan inisialisasi otomatis.
+7. Jalankan checklist uji ketahanan data di bawah sebelum dianggap selesai.
+
+### Checklist uji ketahanan data
+
+- [ ] Tambah item list baru lewat admin lalu simpan tanpa mengisi field utama: item kosong tidak muncul sebagai kartu kosong di publik, dan daftar admin tidak menampilkan `"Item N"` jika masih ada field teks lain yang terisi.
+- [ ] Kosongkan field opsional (gambar, file, galeri, tags, deskripsi): tidak ada `undefined`/`null` tampil, gambar rusak, atau error console.
+- [ ] Hapus semua item pada salah satu koleksi list: section terkait hilang atau menampilkan empty state rapi, halaman tidak crash.
+- [ ] Kurangi/kosongkan item galeri, fase, atau gambar: kode tidak mengasumsikan indeks array selalu ada.
+- [ ] Jika bilingual: isi hanya salah satu bahasa (`_en` atau `_id`), toggle bahasa, lalu refresh; teks tetap tampil.
+- [ ] Jalankan build/lint lokal dan cek console browser tanpa error.
 
 ---
 
@@ -321,8 +346,9 @@ Salin contoh di bagian [Kontrak `data/schema.json`](#kontrak-dataschemajson), la
 ### Langkah 4 — Pastikan website membaca JSON yang sama
 
 - Website harus membaca file JSON yang ditunjuk `file` pada skema (mis. `src/content/data/works.json`). Untuk Next.js, import JSON yang sudah ada (`import works from "./data/works.json"`) langsung memakai file tersebut saat `npm run build`.
-- Pastikan frontend menangani nilai kosong: `image`/`file` bisa `""`, `gallery` bisa `[]`.
-- Pastikan frontend tidak hardcode jumlah item; daftar mengikuti isi array.
+- Pastikan frontend menormalkan dan menangani nilai kosong/salah tipe: `image`/`file` bisa `""`, `gallery` bisa `[]`, item list bisa kosong.
+- Pastikan frontend tidak hardcode jumlah item; daftar mengikuti isi array, item kosong dilewati, dan section kosong disembunyikan.
+- Jika bilingual, terapkan fallback `_en`/`_id` dan uji checklist ketahanan data di bagian [Membuat Portofolio Baru](#membuat-portofolio-baru).
 
 ### Langkah 5 — Uji dan hubungkan
 
