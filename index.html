@@ -2009,10 +2009,44 @@
     const textField = col.fields.find((f) => f.type === 'text' || f.type === 'textarea');
     return textField ? textField.key : '';
   }
+  function localizedKeyVariants(key) {
+    const variants = [];
+    const add = (k) => { if (k && !variants.includes(k)) variants.push(k); };
+    add(key);
+    const match = String(key || '').match(/^(.*?)(?:_(?:en|eng|id|ind))$/i);
+    if (match && match[1]) {
+      add(`${match[1]}_en`);
+      add(`${match[1]}_id`);
+      add(match[1]);
+    } else if (key) {
+      add(`${key}_id`);
+      add(`${key}_en`);
+    }
+    return variants;
+  }
+  function getItemLabelInfo(col, item) {
+    const data = item && typeof item === 'object' ? item : {};
+    const fieldKeys = new Set(col.fields.map((f) => f.key));
+    const candidates = [];
+    const add = (key) => {
+      if (key && fieldKeys.has(key) && !candidates.includes(key)) candidates.push(key);
+    };
+    localizedKeyVariants(getItemLabelKey(col)).forEach(add);
+    for (const base of ['title', 'name', 'judul', 'nama']) {
+      localizedKeyVariants(base).forEach(add);
+    }
+    for (const field of col.fields) {
+      if (field.type === 'text' || field.type === 'textarea') add(field.key);
+    }
+    for (const key of candidates) {
+      const raw = data[key];
+      const text = raw == null ? '' : String(raw).trim();
+      if (text) return { key, text };
+    }
+    return { key: '', text: '' };
+  }
   function getItemTitle(col, item, index) {
-    const key = getItemLabelKey(col);
-    const raw = key && item && typeof item === 'object' ? item[key] : '';
-    const title = raw == null ? '' : String(raw).trim();
+    const title = getItemLabelInfo(col, item).text;
     return title || `Item ${index + 1}`;
   }
   function renderListView() {
@@ -2020,15 +2054,15 @@
     const col = state.collection;
     if (!root || !col) return;
     const list = Array.isArray(state.listData) ? state.listData : [];
-    const labelKey = getItemLabelKey(col);
     const itemsHtml = list.map((rawItem, index) => {
       const item = rawItem && typeof rawItem === 'object' ? rawItem : {};
-      const title = getItemTitle(col, item, index);
+      const labelInfo = getItemLabelInfo(col, item);
+      const title = labelInfo.text || `Item ${index + 1}`;
       const imgField = col.fields.find((f) => f.type === 'image' && item[f.key]);
       const subtitleParts = [];
       for (const f of col.fields) {
         if (subtitleParts.length >= 2) break;
-        if (f.key === labelKey) continue;
+        if (f.key === labelInfo.key) continue;
         if (f.type !== 'text' && f.type !== 'number') continue;
         const v = item[f.key];
         if (v == null || String(v).trim() === '') continue;
