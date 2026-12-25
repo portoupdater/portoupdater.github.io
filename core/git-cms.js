@@ -267,8 +267,9 @@ export class GitCMS {
   /**
    * Mengunggah file gambar/aset ke repo target dan mengembalikan path relatifnya
    */
-  async uploadMedia(file, folder = 'assets/uploads') {
-    const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+  async uploadMedia(file, folder = 'assets/uploads', fileName = '') {
+    const rawName = String(fileName || '').replace(/[^a-zA-Z0-9.-]/g, '_') || `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+    const safeName = rawName;
     const targetPath = `${folder}/${safeName}`;
 
     const base64Content = await new Promise((resolve, reject) => {
@@ -329,7 +330,27 @@ export class GitCMS {
     });
     if (!res.ok) throw new Error('Gagal memuat daftar workflow');
     const data = await res.json();
-    return data.workflows || [];
+    const list = Array.isArray(data.workflows) ? data.workflows : [];
+    const ref = this.branch || 'main';
+    const checks = await Promise.all(list.map(async (wf) => {
+      const path = String(wf.path || '');
+      // Workflow bawaan GitHub (mis. pages-build-deployment) tidak bisa di-dispatch
+      if (!path || path.startsWith('dynamic/')) return null;
+      try {
+        const fileRes = await fetch(
+          `${this.apiBase}/repos/${this.owner}/${this.repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(ref)}`,
+          { headers: this._headers(false) }
+        );
+        if (!fileRes.ok) return null;
+        const file = await fileRes.json();
+        if (!file || typeof file.content !== 'string') return null;
+        const text = this._decodeBase64(file.content).replace(/^\s*#.*$/gm, '');
+        return /\bworkflow_dispatch\b/.test(text) ? wf : null;
+      } catch {
+        return null;
+      }
+    }));
+    return checks.filter(Boolean);
   }
 
   /**

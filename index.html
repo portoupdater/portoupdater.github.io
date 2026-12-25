@@ -551,6 +551,7 @@
     workflowSeq: 0,
     dirty: false,
     savingSingle: false,
+    pendingUploads: {},
     bootstrapping: false,
     activeEditor: null,
     workflows: [],
@@ -1456,9 +1457,10 @@
     if (branch) branch.textContent = ws ? (ws.branch || 'main') : 'main';
   }
   function canLeaveCurrentView(message) {
-    if (!state.dirty) return true;
+    if (!state.dirty) { clearPendingUploads(); return true; }
     if (!window.confirm(message)) return false;
     state.dirty = false;
+    clearPendingUploads();
     return true;
   }
   function loadWorkspacesFromStorage() {
@@ -1496,6 +1498,7 @@
   function safeImageSrc(path) {
     const raw = String(path ?? '').trim();
     if (!raw) return '';
+    if (state.pendingUploads && state.pendingUploads[raw]) return state.pendingUploads[raw].url;
     if (/^https?:\/\//i.test(raw)) return safeHttpUrl(raw);
     if (!state.cms) return '';
     return safeHttpUrl(state.cms.resolveAssetUrl(raw));
@@ -1531,7 +1534,28 @@
     updateImagePreview(wrapper, '');
     if (hadValue && wrapper.closest('[data-editor="single"]')) markDirty();
   }
-  async function handleImageSelect(fileInput) {
+  function clearPendingUploads() {
+    Object.values(state.pendingUploads || {}).forEach((entry) => {
+      if (entry && entry.url) { try { URL.revokeObjectURL(entry.url); } catch { /* diabaikan */ } }
+    });
+    state.pendingUploads = {};
+  }
+  async function flushPendingUploads(data) {
+    const keys = Object.keys(state.pendingUploads || {});
+    if (!keys.length || !state.cms) return;
+    const serialized = JSON.stringify(data ?? null);
+    for (const path of keys) {
+      const entry = state.pendingUploads[path];
+      if (!entry) continue;
+      if (!serialized.includes(path)) continue;
+      const slash = path.lastIndexOf('/');
+      const folder = slash >= 0 ? path.slice(0, slash) : 'assets/uploads';
+      const name = slash >= 0 ? path.slice(slash + 1) : path;
+      await state.cms.uploadMedia(entry.file, folder, name);
+      delete state.pendingUploads[path];
+    }
+  }
+  function handleImageSelect(fileInput) {
     const file = fileInput.files && fileInput.files[0];
     if (!file) return;
     fileInput.value = '';
@@ -1552,27 +1576,17 @@
       log(`Upload dibatalkan: ${msg}`, 'warn');
       return;
     }
-    const pickBtn = wrapper.querySelector('[data-img-pick]');
-    const clearBtn = wrapper.querySelector('[data-img-clear]');
-    setButtonBusy(pickBtn, true, 'Mengunggah...');
-    if (clearBtn) clearBtn.disabled = true;
-    try {
-      log(`Mengunggah gambar ${file.name} (${formatBytes(file.size)})...`, 'step');
-      const path = await state.cms.uploadMedia(file);
-      const hidden = wrapper.querySelector('input[type="hidden"][data-field]');
-      if (hidden) hidden.value = path;
-      updateImagePreview(wrapper, path);
-      if (fileInput.closest('[data-editor="single"]')) markDirty();
-      log(`Gambar diunggah: ${path}`, 'success');
-      toast('Gambar diunggah', path, 'success', 3200);
-    } catch (err) {
-      const msg = describeError(err);
-      log(`Upload gambar gagal: ${msg}`, 'error');
-      toast('Gagal mengunggah gambar', msg, 'error', 6000);
-    } finally {
-      setButtonBusy(pickBtn, false);
-      if (clearBtn) clearBtn.disabled = false;
-    }
+    const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+    const path = `assets/uploads/${safeName}`;
+    let url = '';
+    try { url = URL.createObjectURL(file); } catch { url = ''; }
+    state.pendingUploads[path] = { file, url };
+    const hidden = wrapper.querySelector('input[type="hidden"][data-field]');
+    if (hidden) hidden.value = path;
+    updateImagePreview(wrapper, path);
+    if (wrapper.closest('[data-editor="single"]')) markDirty();
+    log(`Gambar dipilih: ${file.name} (${formatBytes(file.size)}). Diunggah saat klik Simpan Perubahan.`, 'info');
+    toast('Gambar siap disimpan', 'Klik Simpan Perubahan untuk mengunggah ke repo.', 'info', 3200);
   }
 
   /* ---------- Dynamic field rendering ---------- */
@@ -1595,7 +1609,7 @@
               <button type="button" class="btn btn-secondary btn-sm" data-img-pick>${icon('upload', 'h-3.5 w-3.5')}<span>Unggah Gambar</span></button>
               <button type="button" class="btn btn-ghost btn-sm" data-img-clear>${icon('trash', 'h-3.5 w-3.5')}<span>Hapus</span></button>
             </div>
-            <p class="field-hint">PNG, JPG, WebP, atau GIF maks. 5 MB. File disimpan ke <span class="font-mono">assets/uploads/</span> di repo target.</p>
+            <p class="field-hint">PNG, JPG, WebP, atau GIF maks. 5 MB. File diunggah ke <span class="font-mono">assets/uploads/</span> saat klik Simpan Perubahan.</p>
           </div>
         </div>
       </div>`;
@@ -1754,15 +1768,16 @@
 
   /* ---------- Single collection view ---------- */
   function updateDirtyUI() {
-    const btn = $('single-save');
-    const badge = $('single-dirty-badge');
-    const note = $('single-save-note');
+    const isList = state.viewStatus === 'list';
+    const btn = $(isList ? 'list-save' : 'single-save');
+    const badge = $(isList ? 'list-dirty-badge' : 'single-dirty-badge');
+    const note = $(isList ? 'list-save-note' : 'single-save-note');
     if (btn) btn.disabled = !state.dirty || state.savingSingle || state.connecting;
     if (badge) badge.classList.toggle('hidden', !state.dirty);
     if (note) note.textContent = state.savingSingle ? 'Menyimpan perubahan...' : (state.dirty ? 'Ada perubahan yang belum disimpan.' : 'Semua perubahan sudah tersimpan.');
   }
   function markDirty() {
-    if (state.viewStatus !== 'single' || !state.cms || state.savingSingle) return;
+    if ((state.viewStatus !== 'single' && state.viewStatus !== 'list') || !state.cms || state.savingSingle) return;
     state.dirty = true;
     updateDirtyUI();
   }
@@ -1807,6 +1822,7 @@
     setButtonBusy(btn, true, 'Menyimpan...');
     log(`Menyimpan ${col.label} ke ${col.file}...`, 'step');
     try {
+      await flushPendingUploads(payload);
       await state.cms.saveJSON(col.file, payload, `chore(cms): update ${col.file}`);
       state.singleData = payload;
       state.dirty = false;
@@ -1883,10 +1899,14 @@
       <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
         <div class="min-w-0">
           <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">Koleksi Daftar</p>
-          <h1 class="mt-1 flex flex-wrap items-center gap-2 text-xl font-extrabold tracking-tight text-slate-900">${escapeHtml(col.label)}<span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500">${list.length} item</span></h1>
+          <h1 class="mt-1 flex flex-wrap items-center gap-2 text-xl font-extrabold tracking-tight text-slate-900">${escapeHtml(col.label)}<span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500">${list.length} item</span><span id="list-dirty-badge" class="badge badge-amber hidden">Belum disimpan</span></h1>
           <p class="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-slate-500">${icon('file', 'h-3.5 w-3.5')} ${escapeHtml(col.file)}</p>
         </div>
-        <button type="button" class="btn btn-primary" data-action="list-add">${icon('plus', 'h-4 w-4')}<span>Tambah Item</span></button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="btn btn-secondary" data-action="list-reload">${icon('refresh', 'h-4 w-4')}<span>Muat Ulang</span></button>
+          <button type="button" class="btn btn-secondary" data-action="list-add">${icon('plus', 'h-4 w-4')}<span>Tambah Item</span></button>
+          <button type="button" id="list-save" class="btn btn-primary" data-action="list-save" disabled>${icon('save', 'h-4 w-4')}<span>Simpan Perubahan</span></button>
+        </div>
       </div>
       <div class="px-5 py-5 sm:px-6">
         ${list.length ? `<div class="space-y-3">${itemsHtml}</div>` : `<div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-5 py-10 text-center">
@@ -1895,8 +1915,39 @@
           <p class="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-500">Tambahkan item pertama untuk mulai mengisi ${escapeHtml(col.label)}. Data akan di-commit ke ${escapeHtml(col.file)}.</p>
           <button type="button" class="btn btn-primary mt-4" data-action="list-add">${icon('plus', 'h-4 w-4')}<span>Tambah Item Pertama</span></button>
         </div>`}
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
+          <p id="list-save-note" class="text-xs text-slate-400">Semua perubahan sudah tersimpan.</p>
+          <span class="font-mono text-[10.5px] text-slate-400">Commit langsung ke branch ${escapeHtml((state.activeWorkspace && state.activeWorkspace.branch) || 'main')}</span>
+        </div>
       </div>
     </section>`;
+    updateDirtyUI();
+  }
+  async function saveList() {
+    if (state.savingSingle || !state.cms || !state.collection || state.viewStatus !== 'list') return;
+    if (!state.dirty) return;
+    const col = state.collection;
+    const payload = Array.isArray(state.listData) ? state.listData : [];
+    state.savingSingle = true;
+    const btn = $('list-save');
+    if (btn) setButtonBusy(btn, true, 'Menyimpan...');
+    updateDirtyUI();
+    log(`Menyimpan ${col.label} ke ${col.file}...`, 'step');
+    try {
+      await flushPendingUploads(payload);
+      await state.cms.saveJSON(col.file, payload, `chore(cms): update ${col.file}`);
+      state.dirty = false;
+      log(`${col.label} tersimpan (${col.file}).`, 'success');
+      toast('Perubahan tersimpan', `${col.label} berhasil di-commit ke repo.`, 'success', 3600);
+    } catch (err) {
+      const msg = describeError(err);
+      log(`Gagal menyimpan ${col.label}: ${msg}`, 'error');
+      toast('Gagal menyimpan', msg, 'error', 6000);
+    } finally {
+      state.savingSingle = false;
+      if (btn) setButtonBusy(btn, false);
+      updateDirtyUI();
+    }
   }
 
   /* ---------- Item dialog (add / edit) ---------- */
@@ -1921,9 +1972,10 @@
         <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">${fieldsHtml || '<p class="text-sm text-slate-500">Schema tidak memiliki field.</p>'}</div>
         <div class="shrink-0 border-t border-slate-200 bg-slate-50/70 px-5 py-4 sm:px-6">
           <div id="item-form-error" class="mb-3 hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-rose-700"></div>
+          <p class="mb-3 text-[11px] leading-relaxed text-slate-400">Item baru masuk ke daftar di layar. Klik <span class="font-semibold text-slate-700">Simpan Perubahan</span> di halaman daftar untuk commit ke repo.</p>
           <div class="flex items-center justify-end gap-2">
             <button type="button" id="item-cancel" class="btn btn-ghost">Batal</button>
-            <button type="submit" id="item-submit" class="btn btn-primary">${icon('save', 'h-4 w-4')}<span>Simpan Item</span></button>
+            <button type="submit" id="item-submit" class="btn btn-primary">${icon('check', 'h-4 w-4')}<span>Terapkan Item</span></button>
           </div>
         </div>
       </form>
@@ -1960,7 +2012,7 @@
     }
     state.itemDialogSession = null;
   }
-  async function handleItemSubmit(e) {
+  function handleItemSubmit(e) {
     e.preventDefault();
     if (state.savingSingle || !state.cms || !state.collection) return;
     const session = state.itemDialogSession;
@@ -1973,56 +2025,26 @@
     const next = Array.isArray(state.listData) ? state.listData.slice() : [];
     if (session.mode === 'edit') next[session.index] = payload; else next.push(payload);
     const editing = session.mode === 'edit';
-    state.savingSingle = true;
-    const submitBtn = $('item-submit');
-    setButtonBusy(submitBtn, true, 'Menyimpan...');
-    log(`${editing ? 'Memperbarui' : 'Menambah'} item ${col.label}...`, 'step');
-    try {
-      await state.cms.saveJSON(col.file, next, `chore(cms): ${editing ? 'update' : 'add'} item in ${col.file}`);
-      state.listData = next;
-      state.dirty = false;
-      state.savingSingle = false;
-      closeItemDialog(true);
-      renderView();
-      log(`Item ${col.label} tersimpan ke ${col.file}.`, 'success');
-      toast('Item tersimpan', `${col.label} berhasil di-commit ke repo.`, 'success', 3400);
-    } catch (err) {
-      state.savingSingle = false;
-      setButtonBusy(submitBtn, false);
-      const msg = describeError(err);
-      const box = $('item-form-error');
-      if (box) { box.textContent = msg; box.classList.remove('hidden'); }
-      log(`Gagal menyimpan item: ${msg}`, 'error');
-      toast('Gagal menyimpan item', msg, 'error', 6000);
-    }
+    state.listData = next;
+    state.dirty = true;
+    closeItemDialog(true);
+    renderView();
+    log(`Item ${col.label} ${editing ? 'diperbarui' : 'ditambahkan'} di layar. Klik Simpan Perubahan untuk commit ke ${col.file}.`, 'info');
   }
-  async function deleteListItem(index) {
+  function deleteListItem(index) {
     if (state.savingSingle || !state.cms || !state.collection) return;
     const col = state.collection;
     const list = Array.isArray(state.listData) ? state.listData : [];
     const item = list[index];
     if (item === undefined) return;
     const title = getItemTitle(col, item, index);
-    if (!window.confirm(`Hapus "${title}" dari ${col.label}?\n\nPerubahan akan langsung di-commit ke ${col.file}.`)) return;
-    const next = list.filter((_, i) => i !== index);
-    state.savingSingle = true;
-    log(`Menghapus item "${title}" dari ${col.label}...`, 'step');
-    try {
-      await state.cms.saveJSON(col.file, next, `chore(cms): delete item from ${col.file}`);
-      state.listData = next;
-      state.dirty = false;
-      renderView();
-      log(`Item "${title}" dihapus dari ${col.label}.`, 'success');
-      toast('Item dihapus', `${title} telah dihapus dari ${col.label}.`, 'success', 3400);
-    } catch (err) {
-      const msg = describeError(err);
-      log(`Gagal menghapus item: ${msg}`, 'error');
-      toast('Gagal menghapus item', msg, 'error', 6000);
-    } finally {
-      state.savingSingle = false;
-    }
+    if (!window.confirm(`Hapus "${title}" dari ${col.label}?\n\nItem baru terhapus di repo setelah klik Simpan Perubahan.`)) return;
+    state.listData = list.filter((_, i) => i !== index);
+    state.dirty = true;
+    renderView();
+    log(`Item "${title}" ditandai dihapus. Klik Simpan Perubahan untuk commit ke ${col.file}.`, 'info');
   }
-  async function moveItem(index, delta) {
+  function moveItem(index, delta) {
     if (state.savingSingle || !state.cms || !state.collection) return;
     const col = state.collection;
     const list = Array.isArray(state.listData) ? state.listData : [];
@@ -2030,22 +2052,10 @@
     if (index < 0 || index >= list.length || target < 0 || target >= list.length) return;
     const next = list.slice();
     [next[index], next[target]] = [next[target], next[index]];
-    state.savingSingle = true;
-    log(`Memperbarui urutan ${col.label}...`, 'step');
-    try {
-      await state.cms.saveJSON(col.file, next, `chore(cms): reorder ${col.file}`);
-      state.listData = next;
-      state.dirty = false;
-      renderView();
-      log(`Urutan ${col.label} diperbarui.`, 'success');
-      toast('Urutan diperbarui', `${col.label} berhasil diurutkan ulang.`, 'success', 2800);
-    } catch (err) {
-      const msg = describeError(err);
-      log(`Gagal mengubah urutan: ${msg}`, 'error');
-      toast('Gagal mengubah urutan', msg, 'error', 6000);
-    } finally {
-      state.savingSingle = false;
-    }
+    state.listData = next;
+    state.dirty = true;
+    renderView();
+    log(`Urutan ${col.label} diubah di layar. Klik Simpan Perubahan untuk commit ke ${col.file}.`, 'info');
   }
 
   /* ---------- Workflow panel ---------- */
@@ -2065,8 +2075,8 @@
     } else if (!state.workflows.length) {
       content = `<div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-5 py-10 text-center">
         <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm">${icon('zap', 'h-5 w-5')}</span>
-        <p class="mt-3 text-sm font-bold text-slate-700">Belum ada workflow</p>
-        <p class="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">Pastikan repo target memiliki file <span class="font-mono">.github/workflows/*.yml</span> dengan trigger <span class="font-mono">workflow_dispatch</span>.</p>
+        <p class="mt-3 text-sm font-bold text-slate-700">Belum ada workflow yang bisa dipicu</p>
+        <p class="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">Pastikan repo target punya file <span class="font-mono">.github/workflows/*.yml</span> dengan trigger <span class="font-mono">workflow_dispatch</span> di branch <span class="font-mono">${escapeHtml((ws && ws.branch) || 'main')}</span>. Workflow tanpa trigger itu dan workflow bawaan GitHub tidak ditampilkan.</p>
         <button type="button" class="btn btn-secondary mt-4" data-action="workflow-refresh">${icon('refresh', 'h-4 w-4')}<span>Muat Ulang</span></button>
       </div>`;
     } else {
@@ -2311,6 +2321,7 @@
     state.viewStatus = 'loading';
     state.viewError = null;
     state.dirty = false;
+    clearPendingUploads();
     const seq = ++state.viewSeq;
     renderView();
     try {
@@ -2383,8 +2394,16 @@
       case 'single-reload':
         if (!state.collection) break;
         if (!canLeaveCurrentView('Muat ulang akan membuang perubahan yang belum disimpan. Lanjutkan?')) break;
+        clearPendingUploads();
         loadCollection(state.collection);
         break;
+      case 'list-reload':
+        if (!state.collection) break;
+        if (!canLeaveCurrentView('Muat ulang akan membuang perubahan yang belum disimpan. Lanjutkan?')) break;
+        clearPendingUploads();
+        loadCollection(state.collection);
+        break;
+      case 'list-save': saveList(); break;
       case 'list-add': openItemDialog(null); break;
       case 'list-edit': openItemDialog(Number(actionEl.dataset.index)); break;
       case 'list-delete': deleteListItem(Number(actionEl.dataset.index)); break;
