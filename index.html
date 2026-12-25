@@ -178,6 +178,25 @@
     }
     .field-hint { margin-top: .45rem; font-size: .72rem; line-height: 1.55; color: var(--muted); }
     .field-group { min-width: 0; }
+    .owner-chip {
+      display: inline-flex; align-items: center; gap: .35rem; border: 2px solid var(--border); border-radius: .45rem;
+      background: var(--surface-2); padding: .22rem .5rem; font-size: .72rem; font-weight: 700; color: var(--ink);
+      cursor: pointer; box-shadow: 2px 2px 0 0 #3f3f46;
+      transition: background-color .15s ease, color .15s ease, transform .12s ease, box-shadow .12s ease;
+    }
+    .owner-chip:hover { background: var(--yellow); color: #000; transform: translate(-1px, -1px); box-shadow: 3px 3px 0 0 var(--pink); }
+    .owner-chip:hover .owner-chip-type { border-color: #000; color: #000; }
+    .owner-chip.is-picked { background: var(--yellow); color: #000; transform: translate(-1px, -1px); box-shadow: 3px 3px 0 0 var(--pink); }
+    .owner-chip.is-picked .owner-chip-type { border-color: #000; color: #000; }
+    .owner-chip-type {
+      border: 1.5px solid #52525b; border-radius: .25rem; padding: 0 .25rem;
+      font-size: .56rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+    }
+    .owner-chip-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .owner-lookup-loading {
+      display: inline-flex; align-items: center; gap: .4rem; border: 2px solid var(--border); border-radius: .45rem;
+      background: var(--surface-2); padding: .22rem .5rem; font-size: .72rem; font-weight: 600; color: var(--muted);
+    }
 
     /* ---------- Badges ---------- */
     .badge {
@@ -729,6 +748,246 @@
 
   /* ---------- Workspace modal ---------- */
   let wsModal = { mode: 'add', editingId: null, saving: false };
+  let ownerLookupTimer = null;
+  const ownerLookup = { seq: 0, pat: '', status: 'idle', owners: [], error: '' };
+  let repoLookupTimer = null;
+  const repoLookup = { seq: 0, pat: '', owner: '', status: 'idle', repos: [], error: '' };
+
+  function resetRepoLookup() {
+    if (repoLookupTimer) { clearTimeout(repoLookupTimer); repoLookupTimer = null; }
+    repoLookup.seq += 1;
+    repoLookup.pat = '';
+    repoLookup.owner = '';
+    repoLookup.status = 'idle';
+    repoLookup.repos = [];
+    repoLookup.error = '';
+  }
+  function renderRepoOptions() {
+    const box = $('ws-repo-options');
+    const list = $('ws-repo-list');
+    const status = $('ws-repo-status');
+    if (!box || !list || !status) return;
+    list.replaceChildren();
+    box.replaceChildren();
+    status.classList.remove('text-rose-500', 'font-medium');
+    if (repoLookup.status === 'loading') {
+      const loading = document.createElement('span');
+      loading.className = 'owner-lookup-loading';
+      loading.innerHTML = `${spinnerSvg('h-3.5 w-3.5')}<span>Memuat daftar repo...</span>`;
+      box.appendChild(loading);
+      status.textContent = `Mengambil daftar repo untuk ${repoLookup.owner}...`;
+      return;
+    }
+    if (repoLookup.status === 'error') {
+      status.classList.add('text-rose-500', 'font-medium');
+      status.textContent = repoLookup.error;
+      return;
+    }
+    if (repoLookup.status === 'ok') {
+      if (!repoLookup.repos.length) {
+        status.textContent = 'Tidak ada repo yang dapat diakses untuk owner ini. Isi nama repo manual.';
+        return;
+      }
+      const repoInput = $('ws-repo');
+      const current = repoInput ? repoInput.value.trim().toLowerCase() : '';
+      for (const repo of repoLookup.repos) {
+        const opt = document.createElement('option');
+        opt.value = repo.name;
+        opt.label = repo.private ? 'Private' : 'Public';
+        list.appendChild(opt);
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `owner-chip${current === repo.name.toLowerCase() ? ' is-picked' : ''}`;
+        chip.dataset.wsRepo = repo.name;
+        chip.title = `${repo.name} (${repo.private ? 'Private' : 'Public'})`;
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'owner-chip-name';
+        nameSpan.textContent = repo.name;
+        const typeSpan = document.createElement('span');
+        typeSpan.className = 'owner-chip-type';
+        typeSpan.textContent = repo.private ? 'Private' : 'Public';
+        chip.append(nameSpan, typeSpan);
+        box.appendChild(chip);
+      }
+      status.textContent = 'Klik salah satu repo untuk mengisi kolom, atau ketik manual.';
+      return;
+    }
+    status.textContent = 'Daftar repo akan muncul setelah owner dipilih.';
+  }
+  function syncRepoChips() {
+    const box = $('ws-repo-options');
+    const repoInput = $('ws-repo');
+    if (!box || !repoInput) return;
+    const current = repoInput.value.trim().toLowerCase();
+    box.querySelectorAll('[data-ws-repo]').forEach((chip) => {
+      chip.classList.toggle('is-picked', String(chip.dataset.wsRepo || '').toLowerCase() === current);
+    });
+  }
+  async function lookupRepos(pat, owner) {
+    const seq = ++repoLookup.seq;
+    try {
+      const api = new GitCMS({ owner, repo: '', branch: 'main', pat });
+      const repos = await api.getRepos(owner);
+      if (seq !== repoLookup.seq || owner !== repoLookup.owner || pat !== repoLookup.pat) return;
+      repoLookup.status = 'ok';
+      repoLookup.repos = repos;
+      repoLookup.error = '';
+      const repoInput = $('ws-repo');
+      if (repos.length && repoInput && !repoInput.value.trim()) {
+        const preferred = repos.find((r) => r.name.toLowerCase() === `${owner}.github.io`.toLowerCase());
+        repoInput.value = (preferred || repos[0]).name;
+      }
+    } catch (err) {
+      if (seq !== repoLookup.seq || owner !== repoLookup.owner || pat !== repoLookup.pat) return;
+      repoLookup.status = 'error';
+      repoLookup.repos = [];
+      repoLookup.error = describeError(err);
+    }
+    renderRepoOptions();
+    syncRepoChips();
+  }
+  function scheduleRepoLookup(rawOwner) {
+    const owner = String(rawOwner || '').trim();
+    const patInput = $('ws-pat');
+    const pat = patInput ? patInput.value.trim() : '';
+    if (!pat || ownerLookup.status !== 'ok' || !owner) {
+      resetRepoLookup();
+      renderRepoOptions();
+      return;
+    }
+    if (owner === repoLookup.owner && pat === repoLookup.pat && (repoLookup.status === 'loading' || repoLookup.status === 'ok')) {
+      renderRepoOptions();
+      return;
+    }
+    if (repoLookupTimer) { clearTimeout(repoLookupTimer); repoLookupTimer = null; }
+    repoLookup.seq += 1;
+    repoLookup.pat = pat;
+    repoLookup.owner = owner;
+    repoLookup.status = 'loading';
+    repoLookup.repos = [];
+    repoLookup.error = '';
+    renderRepoOptions();
+    repoLookupTimer = setTimeout(() => { repoLookupTimer = null; lookupRepos(pat, owner); }, 400);
+  }
+
+  function resetOwnerLookup() {
+    if (ownerLookupTimer) { clearTimeout(ownerLookupTimer); ownerLookupTimer = null; }
+    ownerLookup.seq += 1;
+    ownerLookup.pat = '';
+    ownerLookup.status = 'idle';
+    ownerLookup.owners = [];
+    ownerLookup.error = '';
+    resetRepoLookup();
+  }
+  function renderOwnerOptions() {
+    const box = $('ws-owner-options');
+    const list = $('ws-owner-list');
+    const status = $('ws-owner-status');
+    if (!box || !list || !status) return;
+    list.replaceChildren();
+    box.replaceChildren();
+    status.classList.remove('text-rose-500', 'font-medium');
+    if (ownerLookup.status === 'loading') {
+      const loading = document.createElement('span');
+      loading.className = 'owner-lookup-loading';
+      loading.innerHTML = `${spinnerSvg('h-3.5 w-3.5')}<span>Memuat daftar owner...</span>`;
+      box.appendChild(loading);
+      status.textContent = 'Memeriksa PAT dan mengambil daftar owner dari GitHub...';
+      return;
+    }
+    if (ownerLookup.status === 'error') {
+      status.classList.add('text-rose-500', 'font-medium');
+      status.textContent = ownerLookup.error;
+      return;
+    }
+    if (ownerLookup.status === 'ok') {
+      if (!ownerLookup.owners.length) {
+        status.textContent = 'PAT valid, tetapi tidak ada owner yang dapat diakses.';
+        return;
+      }
+      const ownerInput = $('ws-owner');
+      const current = ownerInput ? ownerInput.value.trim().toLowerCase() : '';
+      for (const owner of ownerLookup.owners) {
+        const opt = document.createElement('option');
+        opt.value = owner.login;
+        if (owner.type === 'Org') opt.label = 'Organisasi';
+        list.appendChild(opt);
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `owner-chip${current === owner.login.toLowerCase() ? ' is-picked' : ''}`;
+        chip.dataset.wsOwner = owner.login;
+        chip.title = owner.type === 'Org' ? `Organisasi: ${owner.login}` : `Akun: ${owner.login}`;
+        const loginSpan = document.createElement('span');
+        loginSpan.textContent = owner.login;
+        const typeSpan = document.createElement('span');
+        typeSpan.className = 'owner-chip-type';
+        typeSpan.textContent = owner.type;
+        chip.append(loginSpan, typeSpan);
+        box.appendChild(chip);
+      }
+      status.textContent = 'Klik salah satu owner untuk mengisi kolom, atau ketik manual.';
+      return;
+    }
+    status.textContent = 'Masukkan PAT untuk memuat daftar owner (akun dan organisasi) secara otomatis.';
+  }
+  function syncOwnerChips() {
+    const box = $('ws-owner-options');
+    const ownerInput = $('ws-owner');
+    if (!box || !ownerInput) return;
+    const current = ownerInput.value.trim().toLowerCase();
+    box.querySelectorAll('[data-ws-owner]').forEach((chip) => {
+      chip.classList.toggle('is-picked', String(chip.dataset.wsOwner || '').toLowerCase() === current);
+    });
+  }
+  async function lookupOwners(pat) {
+    const seq = ++ownerLookup.seq;
+    try {
+      const api = new GitCMS({ owner: '', repo: '', branch: 'main', pat });
+      const owners = await api.getOwners();
+      if (seq !== ownerLookup.seq || pat !== ownerLookup.pat) return;
+      ownerLookup.status = 'ok';
+      ownerLookup.owners = owners;
+      ownerLookup.error = '';
+      const ownerInput = $('ws-owner');
+      if (owners.length && ownerInput && !ownerInput.value.trim()) {
+        ownerInput.value = owners[0].login;
+      }
+    } catch (err) {
+      if (seq !== ownerLookup.seq || pat !== ownerLookup.pat) return;
+      ownerLookup.status = 'error';
+      ownerLookup.owners = [];
+      ownerLookup.error = describeError(err);
+    }
+    renderOwnerOptions();
+    syncOwnerChips();
+    const ownerInputNow = $('ws-owner');
+    if (ownerLookup.status === 'ok' && ownerInputNow && ownerInputNow.value.trim()) {
+      scheduleRepoLookup(ownerInputNow.value);
+    } else {
+      resetRepoLookup();
+      renderRepoOptions();
+    }
+  }
+  function scheduleOwnerLookup(rawPat) {
+    const pat = String(rawPat || '').trim();
+    if (!pat) {
+      resetOwnerLookup();
+      renderOwnerOptions();
+      return;
+    }
+    if (pat === ownerLookup.pat && (ownerLookup.status === 'loading' || ownerLookup.status === 'ok')) {
+      renderOwnerOptions();
+      return;
+    }
+    if (ownerLookupTimer) { clearTimeout(ownerLookupTimer); ownerLookupTimer = null; }
+    ownerLookup.seq += 1;
+    ownerLookup.pat = pat;
+    ownerLookup.status = 'loading';
+    ownerLookup.owners = [];
+    ownerLookup.error = '';
+    renderOwnerOptions();
+    ownerLookupTimer = setTimeout(() => { ownerLookupTimer = null; lookupOwners(pat); }, 600);
+  }
 
   function showWorkspaceFormError(message) {
     const box = $('ws-form-error');
@@ -744,6 +1003,7 @@
     if (!dialog) return;
     const editing = editingId ? state.workspaces.find((w) => w.id === editingId) || null : null;
     wsModal = { mode: editing ? 'edit' : 'add', editingId: editing ? editing.id : null, saving: false };
+    resetOwnerLookup();
     renderWorkspaceModal();
     if (!dialog.open) dialog.showModal();
     focusWsForm();
@@ -753,6 +1013,7 @@
     if (!dialog || wsModal.saving) return;
     if (dialog.open) dialog.close();
     dialog.innerHTML = '';
+    resetOwnerLookup();
     wsModal = { mode: 'add', editingId: null, saving: false };
   }
   function renderWorkspaceModal() {
@@ -811,11 +1072,17 @@
                 <div class="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label class="label" for="ws-owner">Target GitHub Owner <span class="text-rose-500">*</span></label>
-                    <input id="ws-owner" type="text" class="input" value="${escapeHtml(ws.owner)}" placeholder="username" required spellcheck="false" autocapitalize="none">
+                    <input id="ws-owner" type="text" class="input" list="ws-owner-list" value="${escapeHtml(ws.owner)}" placeholder="username" required spellcheck="false" autocapitalize="none">
+                    <datalist id="ws-owner-list"></datalist>
+                    <div id="ws-owner-options" class="mt-2 flex flex-wrap gap-1.5"></div>
+                    <p id="ws-owner-status" class="field-hint"></p>
                   </div>
                   <div>
                     <label class="label" for="ws-repo">Target Nama Repo <span class="text-rose-500">*</span></label>
-                    <input id="ws-repo" type="text" class="input" value="${escapeHtml(ws.repo)}" placeholder="username.github.io" required spellcheck="false" autocapitalize="none">
+                    <input id="ws-repo" type="text" class="input" list="ws-repo-list" value="${escapeHtml(ws.repo)}" placeholder="username.github.io" required spellcheck="false" autocapitalize="none">
+                    <datalist id="ws-repo-list"></datalist>
+                    <div id="ws-repo-options" class="mt-2 flex flex-wrap gap-1.5"></div>
+                    <p id="ws-repo-status" class="field-hint"></p>
                   </div>
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2">
@@ -854,12 +1121,14 @@
     $('ws-add-new').addEventListener('click', () => {
       if (wsModal.saving) return;
       wsModal.mode = 'add'; wsModal.editingId = null;
+      resetOwnerLookup();
       renderWorkspaceModal(); focusWsForm();
     });
     const cancelEdit = $('ws-cancel-edit');
     if (cancelEdit) cancelEdit.addEventListener('click', () => {
       if (wsModal.saving) return;
       wsModal.mode = 'add'; wsModal.editingId = null;
+      resetOwnerLookup();
       renderWorkspaceModal(); focusWsForm();
     });
     $('ws-list').addEventListener('click', (e) => {
@@ -881,10 +1150,45 @@
       btn.setAttribute('aria-label', show ? 'Sembunyikan PAT' : 'Tampilkan PAT');
       btn.title = show ? 'Sembunyikan PAT' : 'Tampilkan PAT';
     });
+    patInput.addEventListener('input', () => scheduleOwnerLookup(patInput.value));
+    const ownerBox = $('ws-owner-options');
+    if (ownerBox) ownerBox.addEventListener('click', (e) => {
+      const chip = e.target instanceof Element ? e.target.closest('[data-ws-owner]') : null;
+      if (!chip) return;
+      const ownerInput = $('ws-owner');
+      if (!ownerInput) return;
+      ownerInput.value = chip.dataset.wsOwner || '';
+      syncOwnerChips();
+      const box = $('ws-form-error');
+      if (box) box.classList.add('hidden');
+      ownerInput.focus();
+      scheduleRepoLookup(ownerInput.value);
+    });
+    const repoBox = $('ws-repo-options');
+    if (repoBox) repoBox.addEventListener('click', (e) => {
+      const chip = e.target instanceof Element ? e.target.closest('[data-ws-repo]') : null;
+      if (!chip) return;
+      const repoInput = $('ws-repo');
+      if (!repoInput) return;
+      repoInput.value = chip.dataset.wsRepo || '';
+      syncRepoChips();
+      const box = $('ws-form-error');
+      if (box) box.classList.add('hidden');
+      repoInput.focus();
+    });
+    const ownerInputEl = $('ws-owner');
+    if (ownerInputEl) ownerInputEl.addEventListener('input', () => {
+      syncOwnerChips();
+      scheduleRepoLookup(ownerInputEl.value);
+    });
+    const repoInputEl = $('ws-repo');
+    if (repoInputEl) repoInputEl.addEventListener('input', syncRepoChips);
     ['ws-label', 'ws-owner', 'ws-repo', 'ws-branch', 'ws-live', 'ws-pat'].forEach((id) => {
       const input = $(id);
       if (input) input.addEventListener('input', () => { const box = $('ws-form-error'); if (box) box.classList.add('hidden'); });
     });
+    if (patInput.value.trim()) scheduleOwnerLookup(patInput.value);
+    else { renderOwnerOptions(); renderRepoOptions(); }
     $('ws-form').addEventListener('submit', handleWorkspaceFormSubmit);
   }
 
@@ -2111,6 +2415,7 @@
       wsDialog.addEventListener('cancel', (e) => { if (wsModal.saving) e.preventDefault(); });
       wsDialog.addEventListener('close', () => {
         wsDialog.innerHTML = '';
+        resetOwnerLookup();
         if (!wsModal.saving) wsModal = { mode: 'add', editingId: null, saving: false };
       });
     }

@@ -80,6 +80,79 @@ export class GitCMS {
   }
 
   /**
+   * Mengambil daftar owner yang dapat diakses oleh PAT (akun pribadi + organisasi)
+   */
+  async getOwners() {
+    const headers = this._headers(false);
+    const res = await fetch(`${this.apiBase}/user`, { headers });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `Gagal memverifikasi PAT (${res.status})`);
+    }
+    const user = await res.json();
+    const owners = [];
+    if (user && user.login) {
+      owners.push({ login: user.login, type: 'User', avatar: user.avatar_url || '' });
+    }
+    const orgRes = await fetch(`${this.apiBase}/user/orgs?per_page=100`, { headers });
+    if (orgRes.ok) {
+      const orgs = await orgRes.json();
+      if (Array.isArray(orgs)) {
+        for (const org of orgs) {
+          if (org && org.login) {
+            owners.push({ login: org.login, type: 'Org', avatar: org.avatar_url || '' });
+          }
+        }
+      }
+    }
+    return owners;
+  }
+
+  /**
+   * Mengambil daftar repo milik owner yang dapat diakses oleh PAT
+   */
+  async getRepos(owner) {
+    const headers = this._headers(false);
+    const target = String(owner || '').toLowerCase();
+    const found = new Map();
+    const collect = (list) => {
+      if (!Array.isArray(list)) return;
+      for (const r of list) {
+        if (!r || !r.name) continue;
+        const rOwner = r.owner && r.owner.login ? String(r.owner.login).toLowerCase() : '';
+        if (rOwner && rOwner !== target) continue;
+        if (!found.has(r.name)) {
+          found.set(r.name, {
+            name: r.name,
+            default_branch: r.default_branch || 'main',
+            private: Boolean(r.private)
+          });
+        }
+      }
+    };
+    const userRes = await fetch(
+      `${this.apiBase}/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member`,
+      { headers }
+    );
+    if (userRes.ok) collect(await userRes.json());
+    if (!found.size) {
+      const orgRes = await fetch(
+        `${this.apiBase}/orgs/${encodeURIComponent(owner)}/repos?per_page=100&sort=updated`,
+        { headers }
+      );
+      if (orgRes.ok) collect(await orgRes.json());
+    }
+    if (!found.size) {
+      const pubRes = await fetch(
+        `${this.apiBase}/users/${encodeURIComponent(owner)}/repos?per_page=100&sort=updated`,
+        { headers }
+      );
+      if (pubRes.ok) collect(await pubRes.json());
+    }
+    return [...found.values()];
+  }
+
+  /**
    * Mengambil & mem-parsing file JSON.
    * Gunakan isPublic = true pada website portofolio agar tidak butuh PAT & melewati limit API.
    */
