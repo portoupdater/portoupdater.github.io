@@ -466,6 +466,7 @@
   const ACTIVE_KEY = 'gitcms_active_workspace';
   const WORKFLOW_KEY = '__workflow__';
   const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+  const MAX_FILE_BYTES = 20 * 1024 * 1024;
   const LOG_MAX = 200;
 
   const DEFAULT_SCHEMA = {
@@ -482,6 +483,7 @@
           { key: 'tagline', label: 'Tagline Hero', type: 'text' },
           { key: 'about', label: 'Tentang Saya', type: 'textarea' },
           { key: 'avatar', label: 'Foto Profil', type: 'image' },
+          { key: 'resume', label: 'CV / Resume (PDF)', type: 'file', accept: '.pdf,application/pdf' },
           { key: 'location', label: 'Lokasi', type: 'text' },
           { key: 'email', label: 'Email Kontak', type: 'text' },
           { key: 'github', label: 'URL GitHub', type: 'url' },
@@ -513,6 +515,7 @@
     tagline: 'Membangun pengalaman web yang bersih, cepat, dan berkarakter.',
     about: 'Tulis deskripsi singkat tentang diri Anda di sini.',
     avatar: 'https://placehold.co/400x400/18181b/ffffff?text=Foto+Profil',
+    resume: '',
     location: 'Jakarta, Indonesia',
     email: 'email@contoh.com',
     github: 'https://github.com/username',
@@ -1369,7 +1372,7 @@
   }
 
   /* ---------- Schema helpers ---------- */
-  const FIELD_TYPES = ['text', 'textarea', 'image', 'url', 'tags', 'number'];
+  const FIELD_TYPES = ['text', 'textarea', 'image', 'file', 'gallery', 'url', 'tags', 'number'];
   function normalizeSchema(raw) {
     const cols = Array.isArray(raw && raw.collections) ? raw.collections : [];
     const used = new Set();
@@ -1386,7 +1389,12 @@
         if (!fkey) return null;
         const typeRaw = String(f.type ?? 'text').trim().toLowerCase();
         const type = FIELD_TYPES.includes(typeRaw) ? typeRaw : 'text';
-        return { key: fkey, label: String(f.label ?? fkey), type };
+        const folder = String(f.folder ?? '').trim().replace(/^\.?\/+|\/+$/g, '');
+        const accept = String(f.accept ?? '').trim();
+        const field = { key: fkey, label: String(f.label ?? fkey), type };
+        if (folder) field.folder = folder;
+        if (accept) field.accept = accept;
+        return field;
       }).filter(Boolean);
       collections.push({
         key,
@@ -1534,6 +1542,73 @@
     updateImagePreview(wrapper, '');
     if (hadValue && wrapper.closest('[data-editor="single"]')) markDirty();
   }
+  function renderFilePreviewHtml(path) {
+    const raw = String(path ?? '').trim();
+    const src = safeImageSrc(raw);
+    if (!src) return `<div class="flex min-h-[52px] items-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-slate-400">${icon('file', 'h-5 w-5 shrink-0')}<span class="text-[11px] font-medium">Belum ada file</span></div>`;
+    const name = raw.split('/').pop().split('?')[0] || 'File';
+    return `<a href="${escapeHtml(src)}" target="_blank" rel="noopener noreferrer" class="flex min-h-[52px] items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700 transition hover:border-slate-300 hover:bg-slate-100">${icon('file', 'h-5 w-5 shrink-0 text-indigo-500')}<span class="min-w-0 flex-1 truncate text-xs font-semibold">${escapeHtml(name)}</span><span class="shrink-0 text-[10px] font-bold uppercase tracking-wide text-indigo-600">Buka</span></a>`;
+  }
+  function updateFilePreview(wrapper, path) {
+    const preview = wrapper ? wrapper.querySelector('[data-file-preview]') : null;
+    if (preview) preview.innerHTML = renderFilePreviewHtml(path);
+  }
+  function clearFileField(wrapper) {
+    if (!wrapper) return;
+    const hidden = wrapper.querySelector('input[type="hidden"][data-field]');
+    const hadValue = hidden && hidden.value;
+    if (hidden) hidden.value = '';
+    updateFilePreview(wrapper, '');
+    if (hadValue && wrapper.closest('[data-editor="single"]')) markDirty();
+  }
+  function readGalleryPaths(wrapper) {
+    const hidden = wrapper ? wrapper.querySelector('input[type="hidden"][data-field]') : null;
+    if (!hidden) return [];
+    try {
+      const parsed = JSON.parse(hidden.value || '[]');
+      return Array.isArray(parsed) ? parsed.map((p) => String(p)).filter(Boolean) : [];
+    } catch { return []; }
+  }
+  function renderGalleryGridHtml(paths) {
+    if (!paths.length) return `<div class="flex min-h-[84px] w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-200 bg-slate-50 text-slate-400">${icon('image', 'h-5 w-5')}<span class="text-[11px] font-medium">Belum ada gambar</span></div>`;
+    return paths.map((p, i) => `<div class="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50" data-img-preview>${renderImagePreviewHtml(p)}<button type="button" class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-lg bg-black/70 text-white hover:bg-rose-600" data-gallery-remove data-index="${i}" title="Hapus gambar" aria-label="Hapus gambar ${i + 1}">${icon('x', 'h-3.5 w-3.5')}</button></div>`).join('');
+  }
+  function writeGalleryPaths(wrapper, paths, { dirty = false } = {}) {
+    if (!wrapper) return;
+    const hidden = wrapper.querySelector('input[type="hidden"][data-field]');
+    if (hidden) hidden.value = JSON.stringify(paths);
+    const grid = wrapper.querySelector('[data-gallery-grid]');
+    if (grid) {
+      grid.innerHTML = renderGalleryGridHtml(paths);
+      wireImageFallback(grid);
+    }
+    if (dirty && wrapper.closest('[data-editor="single"]')) markDirty();
+  }
+  function removeGalleryItem(button) {
+    const wrapper = button.closest('[data-gallery-field]');
+    if (!wrapper) return;
+    const index = Number(button.dataset.index);
+    const paths = readGalleryPaths(wrapper);
+    if (!Number.isInteger(index) || index < 0 || index >= paths.length) return;
+    const [removed] = paths.splice(index, 1);
+    if (removed && state.pendingUploads[removed]) {
+      const entry = state.pendingUploads[removed];
+      if (entry && entry.url) { try { URL.revokeObjectURL(entry.url); } catch { /* diabaikan */ } }
+      delete state.pendingUploads[removed];
+    }
+    writeGalleryPaths(wrapper, paths, { dirty: true });
+  }
+  function matchesAccept(file, accept) {
+    const rules = String(accept || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+    if (!rules.length) return true;
+    const name = String(file.name || '').toLowerCase();
+    const type = String(file.type || '').toLowerCase();
+    return rules.some((rule) => {
+      if (rule.startsWith('.')) return name.endsWith(rule);
+      if (rule.endsWith('/*')) return type.startsWith(rule.slice(0, -1));
+      return type === rule;
+    });
+  }
   function clearPendingUploads() {
     Object.values(state.pendingUploads || {}).forEach((entry) => {
       if (entry && entry.url) { try { URL.revokeObjectURL(entry.url); } catch { /* diabaikan */ } }
@@ -1555,37 +1630,88 @@
       delete state.pendingUploads[path];
     }
   }
-  function handleImageSelect(fileInput) {
+  function handleMediaSelect(fileInput) {
     const file = fileInput.files && fileInput.files[0];
     if (!file) return;
     fileInput.value = '';
-    const wrapper = fileInput.closest('[data-image-field]');
+    const wrapper = fileInput.closest('[data-media-field]');
     if (!wrapper) return;
     if (!state.cms) {
-      toast('Belum terhubung', 'Pilih workspace yang sudah terhubung sebelum mengunggah gambar.', 'warning');
+      toast('Belum terhubung', 'Pilih workspace yang sudah terhubung sebelum mengunggah file.', 'warning');
       return;
     }
-    if (!file.type.startsWith('image/')) {
-      toast('File tidak didukung', 'Pilih file gambar (PNG, JPG, WebP, atau GIF).', 'warning');
-      log(`Upload dibatalkan: ${file.name} bukan file gambar.`, 'warn');
-      return;
-    }
-    if (file.size > MAX_IMAGE_BYTES) {
-      const msg = `Ukuran gambar ${formatBytes(file.size)} melebihi batas 5 MB.`;
-      toast('Gambar terlalu besar', msg, 'warning');
-      log(`Upload dibatalkan: ${msg}`, 'warn');
-      return;
+    const kind = wrapper.dataset.mediaKind === 'file' ? 'file' : 'image';
+    const folder = wrapper.dataset.folder || 'assets/uploads';
+    const accept = wrapper.dataset.accept || '';
+    if (kind === 'image') {
+      if (!file.type.startsWith('image/')) {
+        toast('File tidak didukung', 'Pilih file gambar (PNG, JPG, WebP, atau GIF).', 'warning');
+        log(`Upload dibatalkan: ${file.name} bukan file gambar.`, 'warn');
+        return;
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        const msg = `Ukuran gambar ${formatBytes(file.size)} melebihi batas 5 MB.`;
+        toast('Gambar terlalu besar', msg, 'warning');
+        log(`Upload dibatalkan: ${msg}`, 'warn');
+        return;
+      }
+    } else {
+      if (!matchesAccept(file, accept)) {
+        toast('File tidak didukung', `Pilih file bertipe: ${accept}.`, 'warning');
+        log(`Upload dibatalkan: ${file.name} tidak cocok dengan tipe ${accept}.`, 'warn');
+        return;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        const msg = `Ukuran file ${formatBytes(file.size)} melebihi batas 20 MB.`;
+        toast('File terlalu besar', msg, 'warning');
+        log(`Upload dibatalkan: ${msg}`, 'warn');
+        return;
+      }
     }
     const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
-    const path = `assets/uploads/${safeName}`;
+    const path = `${folder}/${safeName}`;
     let url = '';
     try { url = URL.createObjectURL(file); } catch { url = ''; }
     state.pendingUploads[path] = { file, url };
     const hidden = wrapper.querySelector('input[type="hidden"][data-field]');
     if (hidden) hidden.value = path;
-    updateImagePreview(wrapper, path);
+    if (kind === 'image') updateImagePreview(wrapper, path);
+    else updateFilePreview(wrapper, path);
     if (wrapper.closest('[data-editor="single"]')) markDirty();
-    log(`Gambar dipilih: ${file.name} (${formatBytes(file.size)}). Diunggah saat klik Simpan Perubahan.`, 'info');
+    const label = kind === 'image' ? 'Gambar' : 'File';
+    log(`${label} dipilih: ${file.name} (${formatBytes(file.size)}). Diunggah saat klik Simpan Perubahan.`, 'info');
+    toast(`${label} siap disimpan`, 'Klik Simpan Perubahan untuk mengunggah ke repo.', 'info', 3200);
+  }
+  function handleGallerySelect(fileInput) {
+    const files = Array.from(fileInput.files || []);
+    fileInput.value = '';
+    if (!files.length) return;
+    const wrapper = fileInput.closest('[data-gallery-field]');
+    if (!wrapper) return;
+    if (!state.cms) {
+      toast('Belum terhubung', 'Pilih workspace yang sudah terhubung sebelum mengunggah gambar.', 'warning');
+      return;
+    }
+    const folder = wrapper.dataset.folder || 'assets/uploads';
+    const paths = readGalleryPaths(wrapper);
+    let added = 0;
+    let skipped = 0;
+    files.forEach((file, idx) => {
+      if (!file.type.startsWith('image/') || file.size > MAX_IMAGE_BYTES) { skipped += 1; return; }
+      const safeName = `${Date.now()}-${idx}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+      const path = `${folder}/${safeName}`;
+      let url = '';
+      try { url = URL.createObjectURL(file); } catch { url = ''; }
+      state.pendingUploads[path] = { file, url };
+      paths.push(path);
+      added += 1;
+    });
+    if (!added) {
+      toast('Gambar tidak didukung', 'Pilih gambar PNG, JPG, WebP, atau GIF maks. 5 MB per file.', 'warning');
+      return;
+    }
+    writeGalleryPaths(wrapper, paths, { dirty: true });
+    log(`${added} gambar dipilih${skipped ? `, ${skipped} dilewati` : ''}. Diunggah saat klik Simpan Perubahan.`, 'info');
     toast('Gambar siap disimpan', 'Klik Simpan Perubahan untuk mengunggah ke repo.', 'info', 3200);
   }
 
@@ -1594,24 +1720,53 @@
     const key = escapeHtml(field.key);
     const label = escapeHtml(field.label || field.key);
     const id = `field-${editor}-${String(field.key).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
-    const isWide = span && (field.type === 'textarea' || field.type === 'image');
+    const isWide = span && (field.type === 'textarea' || field.type === 'image' || field.type === 'file' || field.type === 'gallery');
     const wrapClass = `field-group${isWide ? ' sm:col-span-2' : ''}`;
+    const folder = field.folder || 'assets/uploads';
     if (field.type === 'image') {
       const path = value == null ? '' : String(value);
-      return `<div class="${wrapClass}" data-image-field="${key}">
+      return `<div class="${wrapClass}" data-media-field data-media-kind="image" data-folder="${escapeHtml(folder)}" data-image-field="${key}">
         <span class="label">${label}</span>
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
           <div class="image-preview" data-img-preview>${renderImagePreviewHtml(path)}</div>
           <div class="min-w-0 flex-1 space-y-2">
             <input type="hidden" data-field="${key}" value="${escapeHtml(path)}">
-            <input type="file" accept="image/*" class="hidden" data-img-file="${key}">
+            <input type="file" accept="image/*" class="hidden" data-media-file="${key}">
             <div class="flex flex-wrap gap-2">
-              <button type="button" class="btn btn-secondary btn-sm" data-img-pick>${icon('upload', 'h-3.5 w-3.5')}<span>Unggah Gambar</span></button>
-              <button type="button" class="btn btn-ghost btn-sm" data-img-clear>${icon('trash', 'h-3.5 w-3.5')}<span>Hapus</span></button>
+              <button type="button" class="btn btn-secondary btn-sm" data-media-pick>${icon('upload', 'h-3.5 w-3.5')}<span>Unggah Gambar</span></button>
+              <button type="button" class="btn btn-ghost btn-sm" data-media-clear>${icon('trash', 'h-3.5 w-3.5')}<span>Hapus</span></button>
             </div>
-            <p class="field-hint">PNG, JPG, WebP, atau GIF maks. 5 MB. File diunggah ke <span class="font-mono">assets/uploads/</span> saat klik Simpan Perubahan.</p>
+            <p class="field-hint">Opsional. PNG, JPG, WebP, atau GIF maks. 5 MB. File diunggah ke <span class="font-mono">${escapeHtml(folder)}/</span> saat klik Simpan Perubahan.</p>
           </div>
         </div>
+      </div>`;
+    }
+    if (field.type === 'file') {
+      const path = value == null ? '' : String(value);
+      const accept = field.accept || '.pdf,application/pdf';
+      return `<div class="${wrapClass}" data-media-field data-media-kind="file" data-folder="${escapeHtml(folder)}" data-accept="${escapeHtml(accept)}">
+        <span class="label">${label}</span>
+        <input type="hidden" data-field="${key}" value="${escapeHtml(path)}">
+        <input type="file" accept="${escapeHtml(accept)}" class="hidden" data-media-file="${key}">
+        <div data-file-preview>${renderFilePreviewHtml(path)}</div>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-media-pick>${icon('upload', 'h-3.5 w-3.5')}<span>Unggah File</span></button>
+          <button type="button" class="btn btn-ghost btn-sm" data-media-clear>${icon('trash', 'h-3.5 w-3.5')}<span>Hapus</span></button>
+        </div>
+        <p class="field-hint">Opsional. Tipe <span class="font-mono">${escapeHtml(accept)}</span>, maks. 20 MB. File diunggah ke <span class="font-mono">${escapeHtml(folder)}/</span> saat klik Simpan Perubahan.</p>
+      </div>`;
+    }
+    if (field.type === 'gallery') {
+      const paths = Array.isArray(value) ? value.map((v) => String(v)).filter(Boolean) : [];
+      return `<div class="${wrapClass}" data-gallery-field data-folder="${escapeHtml(folder)}">
+        <span class="label">${label}</span>
+        <input type="hidden" data-field="${key}" value="${escapeHtml(JSON.stringify(paths))}">
+        <input type="file" accept="image/*" multiple class="hidden" data-media-file="${key}">
+        <div class="flex flex-wrap gap-2" data-gallery-grid>${renderGalleryGridHtml(paths)}</div>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-media-pick>${icon('upload', 'h-3.5 w-3.5')}<span>Tambah Gambar</span></button>
+        </div>
+        <p class="field-hint">Opsional. Pilih satu atau beberapa gambar (PNG, JPG, WebP, GIF maks. 5 MB per file). File diunggah ke <span class="font-mono">${escapeHtml(folder)}/</span> saat klik Simpan Perubahan.</p>
       </div>`;
     }
     let str = '';
@@ -1656,8 +1811,15 @@
           const num = Number(trimmed);
           values[key] = Number.isFinite(num) ? num : trimmed;
         }
-      } else if (field.type === 'image') {
+      } else if (field.type === 'image' || field.type === 'file') {
         values[key] = String(raw).trim();
+      } else if (field.type === 'gallery') {
+        let arr = [];
+        try {
+          const parsed = JSON.parse(raw || '[]');
+          if (Array.isArray(parsed)) arr = parsed.map((v) => String(v)).filter(Boolean);
+        } catch { arr = []; }
+        values[key] = arr;
       } else {
         values[key] = raw;
       }
@@ -2493,22 +2655,29 @@
     document.addEventListener('click', (e) => {
       const t = e.target instanceof Element ? e.target : null;
       if (!t) return;
-      const pick = t.closest('[data-img-pick]');
+      const pick = t.closest('[data-media-pick]');
       if (pick) {
-        const wrap = pick.closest('[data-image-field]');
-        const fileInput = wrap ? wrap.querySelector('input[data-img-file]') : null;
+        const wrap = pick.closest('[data-media-field], [data-gallery-field]');
+        const fileInput = wrap ? wrap.querySelector('input[data-media-file]') : null;
         if (fileInput) fileInput.click();
         return;
       }
-      const clearBtn = t.closest('[data-img-clear]');
+      const clearBtn = t.closest('[data-media-clear]');
       if (clearBtn) {
-        const wrap = clearBtn.closest('[data-image-field]');
-        if (wrap) clearImageField(wrap);
+        const wrap = clearBtn.closest('[data-media-field]');
+        if (!wrap) return;
+        if (wrap.dataset.mediaKind === 'file') clearFileField(wrap);
+        else clearImageField(wrap);
+        return;
       }
+      const removeGallery = t.closest('[data-gallery-remove]');
+      if (removeGallery) removeGalleryItem(removeGallery);
     });
     document.addEventListener('change', (e) => {
       const t = e.target;
-      if (t instanceof HTMLInputElement && t.matches('input[data-img-file]')) handleImageSelect(t);
+      if (!(t instanceof HTMLInputElement) || !t.matches('input[data-media-file]')) return;
+      if (t.closest('[data-gallery-field]')) handleGallerySelect(t);
+      else handleMediaSelect(t);
     });
 
     window.addEventListener('beforeunload', (e) => {

@@ -12,7 +12,7 @@
 - **Memisahkan konten dari tampilan**: desain/UI website bebas dibuat sesuai keinginan, sementara konten dikelola lewat file JSON yang tervalidasi skema.
 - **Satu panel untuk banyak website**: satu admin dapat mengelola beberapa repositori portofolio (mis. `nama.github.io`, `porto-desain.github.io`) hanya dengan berpindah *workspace*.
 - **Tanpa server dan tanpa database**: seluruh operasi admin berjalan di browser menggunakan GitHub REST API dan Fine-Grained Personal Access Token (PAT).
-- **Tetap ringan dan portabel**: target website cukup HTML/CSS/JS statis yang membaca file JSON lokal, sehingga langsung cocok dengan GitHub Pages.
+- **Mengakomodasi konten yang berbeda-beda**: setiap koleksi boleh punya gambar atau tidak, boleh berisi PDF/dokumen, dan boleh berisi galeri banyak gambar. Semua field bersifat opsional.
 
 ---
 
@@ -25,7 +25,8 @@
                     |                                      |
                     |  - Workspace Manager (One-to-Many)   |
                     |  - Schema-Driven Dynamic Form UI     |
-                    |  - Media Upload & Workflow Trigger   |
+                    |  - Media (Gambar, Galeri, PDF)       |
+                    |  - Workflow Trigger                  |
                     +------------------+-------------------+
                                        |
                     GitHub REST API (HTTPS + Fine-Grained PAT)
@@ -48,9 +49,10 @@
 
 1. **Zero-Coupling** — Panel admin tidak menyimpan tampilan atau data khusus portofolio mana pun. Form edit dirender otomatis dari `data/schema.json` milik repositori target.
 2. **Schema-Driven** — Setiap repositori mendefinisikan koleksi kontennya sendiri (`single` atau `list`) beserta field-nya. Menambah koleksi baru cukup mengubah `schema.json` di repo target.
-3. **Isolasi keamanan** — Setiap workspace memakai Fine-Grained PAT sendiri dengan izin minimal (`Contents` dan `Actions` Read & Write) yang dibatasi ke repositori target.
-4. **Cross-Repo Preview** — Karena admin dan website berada di domain berbeda, setiap workspace menyimpan `liveUrl` untuk menampilkan gambar relatif dengan benar (fallback ke GitHub Raw jika belum ter-deploy).
-5. **Git sebagai sumber kebenaran** — Simpan konten = commit ke repo target. Riwayat perubahan, rollback, dan deploy sepenuhnya mengikuti alur Git/GitHub.
+3. **Tidak Ada Autosave** — Semua perubahan konten (termasuk item daftar dan unggahan gambar/PDF) ditahan di layar sebagai draft dan hanya di-commit saat tombol **Simpan Perubahan** diklik. Ini mencegah commit dan build CI berulang kali (anti-spam GitHub Actions).
+4. **Isolasi keamanan** — Setiap workspace memakai Fine-Grained PAT sendiri dengan izin minimal (`Contents` dan `Actions` Read & Write) yang dibatasi ke repositori target.
+5. **Cross-Repo Preview** — Karena admin dan website berada di domain berbeda, setiap workspace menyimpan `liveUrl` untuk menampilkan gambar relatif dengan benar (fallback ke GitHub Raw jika belum ter-deploy).
+6. **Git sebagai sumber kebenaran** — Simpan konten = commit ke repo target. Riwayat perubahan, rollback, dan deploy sepenuhnya mengikuti alur Git/GitHub.
 
 ---
 
@@ -58,7 +60,7 @@
 
 | Path | Peran |
 | --- | --- |
-| `index.html` | Aplikasi Admin Control Panel (single-page, Tailwind via CDN). Berisi workspace manager, form dinamis berbasis skema, editor koleksi `single`/`list`, upload media, trigger workflow, activity log, export/import backup. |
+| `index.html` | Aplikasi Admin Control Panel (single-page, Tailwind via CDN). Berisi workspace manager, form dinamis berbasis skema, editor koleksi `single`/`list`, upload media (gambar, galeri, PDF/dokumen), trigger workflow, activity log, export/import backup. |
 | `core/git-cms.js` | Mesin inti `GitCMS` (ES module tanpa dependensi). Dipakai admin (dengan PAT) dan dapat disalin ke repo portofolio sebagai *public reader* (tanpa PAT). |
 | `server.mjs` | Dev server statis sederhana (`node server.mjs`) untuk menjalankan panel secara lokal. |
 | `.github/workflows/deploy-pages.yml` | Workflow GitHub Actions untuk men-deploy panel ini ke GitHub Pages. |
@@ -80,10 +82,16 @@ repo-portofolio/
 │   ├── profile.json         # Contoh koleksi single
 │   └── projects.json        # Contoh koleksi list
 └── assets/
-    └── uploads/             # Tujuan unggahan gambar dari panel admin
+    └── uploads/             # Tujuan unggahan default dari panel admin
 ```
 
+- `data/schema.json` adalah satu-satunya path yang dibaca panel untuk menemukan skema.
+- Setiap koleksi boleh menunjuk file JSON di path lain, mis. `src/content/data/works.json` pada proyek Next.js/Astro (lihat bagian [Migrasi Website yang Sudah Ada](#migrasi-website-yang-sudah-ada)).
+- Field `folder` pada field media dapat mengarahkan unggahan ke folder lain (mis. `images/works`).
+
 ### Kontrak `data/schema.json`
+
+Contoh lengkap yang menunjukkan koleksi dengan gambar, PDF, galeri, dan koleksi tanpa gambar:
 
 ```json
 {
@@ -98,6 +106,7 @@ repo-portofolio/
         { "key": "name", "label": "Nama Lengkap", "type": "text" },
         { "key": "about", "label": "Tentang Saya", "type": "textarea" },
         { "key": "avatar", "label": "Foto Profil", "type": "image" },
+        { "key": "resume", "label": "CV / Resume (PDF)", "type": "file", "accept": ".pdf,application/pdf", "folder": "assets/uploads" },
         { "key": "github", "label": "URL GitHub", "type": "url" }
       ]
     },
@@ -110,18 +119,71 @@ repo-portofolio/
       "fields": [
         { "key": "title", "label": "Judul Proyek", "type": "text" },
         { "key": "description", "label": "Deskripsi", "type": "textarea" },
-        { "key": "cover_image", "label": "Gambar Cover", "type": "image" },
+        { "key": "cover_image", "label": "Gambar Cover", "type": "image", "folder": "assets/uploads" },
+        { "key": "gallery", "label": "Galeri Proyek", "type": "gallery", "folder": "assets/uploads" },
+        { "key": "report", "label": "Laporan (PDF)", "type": "file", "accept": ".pdf,application/pdf" },
         { "key": "tags", "label": "Teknologi / Tags", "type": "tags" },
         { "key": "demo_url", "label": "Link Demo", "type": "url" }
+      ]
+    },
+    {
+      "id": "experience",
+      "label": "Pengalaman",
+      "file": "data/experience.json",
+      "type": "list",
+      "itemLabel": "role",
+      "fields": [
+        { "key": "role", "label": "Posisi", "type": "text" },
+        { "key": "company", "label": "Perusahaan", "type": "text" },
+        { "key": "period", "label": "Periode", "type": "text" },
+        { "key": "description", "label": "Deskripsi", "type": "textarea" },
+        { "key": "logo", "label": "Logo Perusahaan", "type": "image", "folder": "assets/uploads" }
       ]
     }
   ]
 }
 ```
 
-- `type: "single"` — satu objek JSON (mis. profil, kontak, pengaturan situs).
-- `type: "list"` — array objek (mis. proyek, layanan, pengalaman, skills) dengan dukungan tambah, edit, hapus, dan ubah urutan.
-- Tipe field yang didukung: `text`, `textarea`, `image`, `tags`, `url`, `number`.
+#### Properti koleksi
+
+| Properti | Wajib | Keterangan |
+| --- | --- | --- |
+| `id` (atau `key`) | ya | ID unik koleksi, tampil di navigasi. |
+| `label` | tidak | Nama koleksi di panel. |
+| `file` | ya | Path file JSON di repo target, mis. `data/projects.json`. |
+| `type` | ya | `single` (satu objek JSON) atau `list` (array objek, dengan tambah/edit/hapus/ubah urutan). |
+| `itemLabel` | tidak | Key field yang dipakai sebagai judul item di daftar (mis. `title`, `role`). |
+| `fields` | ya | Daftar field di bawah. |
+
+#### Tipe field yang didukung
+
+| Tipe | Disimpan sebagai | Kegunaan |
+| --- | --- | --- |
+| `text` | string | Teks satu baris. |
+| `textarea` | string | Teks panjang. |
+| `number` | number (atau string jika kosong) | Angka, mis. persentase keahlian. |
+| `url` | string | Tautan; tampil tombol buka di daftar. |
+| `tags` | array string | Dipisah koma di form, mis. teknologi proyek. |
+| `image` | string (path/URL atau `""`) | Satu gambar: cover proyek, avatar, logo, foto pengalaman. |
+| `gallery` | array string (path/URL) | Banyak gambar sekaligus: galeri proyek, halaman resume, foto editorial. |
+| `file` | string (path/URL atau `""`) | Satu dokumen non-gambar, mis. PDF CV, proposal, laporan. |
+
+#### Properti field
+
+| Properti | Wajib | Keterangan |
+| --- | --- | --- |
+| `key` | ya | Nama properti di JSON. Harus sama dengan key yang dibaca website publik. |
+| `label` | tidak | Label di form (default: `key`). |
+| `type` | tidak | Salah satu tipe di atas (default: `text`). |
+| `folder` | tidak | Hanya `image`, `gallery`, `file`. Folder tujuan unggahan di repo target (default `assets/uploads`). Path di JSON menjadi `<folder>/<nama-file>`. |
+| `accept` | tidak | Hanya `file`. Atribut `accept` untuk pemilih file dan validasi di panel (default `.pdf,application/pdf`). Contoh lain: `.pdf,.doc,.docx,.ppt,.pptx`. |
+
+#### Penting: gambar dan PDF bersifat opsional
+
+- Semua field boleh kosong. Tidak ada field wajib.
+- Jika `image` atau `file` dikosongkan, nilainya disimpan sebagai `""`. Jika `gallery` dikosongkan, nilainya `[]`.
+- Koleksi `projects` boleh punya field `image`, boleh juga tidak. Koleksi `experience` boleh tanpa gambar sama sekali. Halaman root (`profile`) boleh tanpa avatar. Website publik cukup menangani nilai kosong (mis. sembunyikan elemen gambar atau pakai placeholder).
+- Key yang ada di JSON tetapi tidak didaftarkan di `schema.json` **tidak dihapus**. Panel mempertahankan data asli objek/array tersebut saat menyimpan. Jadi struktur bersarang (mis. blok `body`, `coverVideo`, `socials`) tetap aman selama tidak diedit dari panel.
 
 ---
 
@@ -129,7 +191,7 @@ repo-portofolio/
 
 ### 1. Manajemen Workspace
 
-Pengguna menambahkan workspace (label, owner, repo, branch, `liveUrl`, PAT). Daftar workspace disimpan di `localStorage` browser (`gitcms_workspaces`) dan dapat dipindahkan antar perangkat lewat **Export / Import Backup JSON**. Saat workspace dipilih, panel memverifikasi koneksi (`verifyConnection`) dan mengambil owner/repo yang dapat diakses oleh PAT.
+Pengguna menambahkan workspace (label, owner, repo, branch, `liveUrl`, PAT). Daftar workspace disimpan di `localStorage` browser (`gitcms_workspaces`) dan dapat dipindahkan antar perangkat lewat **Export / Import Backup JSON**. Saat workspace dipilih, panel memverifikasi koneksi dan hanya menampilkan owner/repo yang benar-benar dapat dibaca dan ditulis oleh PAT.
 
 ### 2. Schema Discovery & Auto-Bootstrap
 
@@ -141,16 +203,18 @@ Pengguna menambahkan workspace (label, owner, repo, branch, `liveUrl`, PAT). Daf
 
 - **Baca**: `getJSON(path)` mengambil file lewat GitHub Contents API dan menyimpan `sha` di memori (`shaCache`) untuk mencegah konflik update.
 - **Tulis**: `saveJSON(path, data)` meng-encode Base64 (aman UTF-8) lalu melakukan commit via `PUT /contents/{path}`.
-- **Media**: `uploadMedia(file)` mengunggah gambar ke `assets/uploads/{timestamp}-{nama}` dan menyimpan path relatifnya ke JSON.
-- **Hapus file**: `deleteFile(path)` menghapus file dari repo target.
+- **Draft & Simpan**: perubahan pada halaman `single` maupun `list` (tambah/edit/hapus/urutkan item, pilih gambar/PDF, tambah/hapus gambar galeri) hanya mengubah data di layar. Commit terjadi sekali saat **Simpan Perubahan**.
+- **Media**: file yang dipilih ditahan di memori (`pendingUploads`) dengan pratinjau lokal. Saat **Simpan Perubahan**, `flushPendingUploads(data)` hanya mengunggah file yang path-nya masih dipakai di data final, ke `<folder>/<timestamp>-<nama-aman>`. Jadi file yang dibatalkan/dihapus sebelum simpan tidak pernah masuk repo.
+- **Batas ukuran**: gambar dan item galeri maks. 5 MB per file; dokumen (`file`) maks. 20 MB.
+- **Hapus file**: `deleteFile(path)` menghapus file dari repo target (dipanggil manual, bukan otomatis dari form).
 
 ### 4. Workflow Dispatch (Opsional)
 
-Panel dapat menampilkan daftar GitHub Actions workflow di repo target (`getWorkflows`) dan memicunya secara manual (`triggerWorkflow`) untuk rebuild/deploy, misalnya setelah konten berubah.
+Panel menampilkan workflow GitHub Actions di repo target yang memiliki trigger `workflow_dispatch` di branch aktif (`getWorkflows`) dan dapat memicunya secara manual (`triggerWorkflow`). Workflow yang hanya punya trigger `push` (seperti workflow deploy bawaan) tidak ditampilkan; deploy tetap berjalan otomatis saat commit hasil **Simpan Perubahan** di-push.
 
 ### 5. Website Publik
 
-Website portofolio target mengimpor `core/git-cms.js` dan memanggil `getJSON('data/profile.json', true)` (mode public, membaca file lokal `./` tanpa PAT dan tanpa terkena rate limit API). Halaman merender konten secara dinamis dengan aman dari XSS.
+Website portofolio target mengimpor `core/git-cms.js` dan memanggil `getJSON('data/profile.json', true)` (mode public, membaca file lokal `./` tanpa PAT dan tanpa terkena rate limit API). Halaman merender konten secara dinamis dengan aman dari XSS. Untuk halaman statis murni, cukup `fetch('./data/...')` atau import JSON langsung saat build (Next.js/Astro).
 
 ---
 
@@ -166,8 +230,9 @@ Method utama:
 - `setWorkspace(...)` — berpindah konfigurasi workspace
 - `verifyConnection()`, `getOwners()`, `getRepos(owner)` — verifikasi & eksplorasi akses PAT
 - `getJSON(path, isPublic)`, `saveJSON(path, data, message)` — baca/tulis konten
-- `uploadMedia(file)`, `deleteFile(path)` — kelola aset
-- `resolveAssetUrl(path)` — URL absolut gambar untuk preview lintas-repo
+- `uploadMedia(file, folder, fileName)` — unggah gambar/PDF/dokumen apa pun ke folder target
+- `deleteFile(path)` — hapus aset
+- `resolveAssetUrl(path)` — URL absolut aset untuk preview lintas-repo
 - `getWorkflows()`, `triggerWorkflow(id, inputs)` — integrasi GitHub Actions
 
 ---
@@ -198,10 +263,75 @@ Buka `http://localhost:3000` (ubah port lewat variabel lingkungan `PORT`). Panel
 ## Membuat Portofolio Baru
 
 1. Buat repositori baru (mis. `nama.github.io` atau `porto-baru`) dan aktifkan GitHub Pages.
-2. Ikuti panduan di `Panduan lengkap (Jangan dihapus)/panduan-create-porto-baru.md` untuk membuat `index.html`, `core/git-cms.js`, `data/schema.json`, dan data awal.
-3. Untuk website yang sudah ada, gunakan `panduan-migrasi-zero-ui-change.md` agar tampilan tidak berubah saat konten dipindahkan ke JSON.
-4. Buat Fine-Grained PAT untuk repo tersebut (`Contents` & `Actions` Read & Write).
-5. Tambahkan repo sebagai workspace di panel admin, lalu kelola kontennya dari `portoupdater.github.io`.
+2. Salin `core/git-cms.js` ke repo baru, lalu buat `data/schema.json` sesuai kebutuhan (gunakan contoh di atas).
+3. Buat halaman `index.html` yang membaca file JSON koleksi (mode public `getJSON(path, true)` atau `fetch('./data/...')`) dan tangani nilai kosong untuk gambar/file/galeri.
+4. Ikuti langkah detail di `Panduan lengkap (Jangan dihapus)/panduan-create-porto-baru.md`.
+5. Buat Fine-Grained PAT untuk repo tersebut (`Contents` & `Actions` Read & Write).
+6. Tambahkan repo sebagai workspace di panel admin. Jika `data/schema.json` belum ada, panel menawarkan inisialisasi otomatis.
+
+---
+
+## Migrasi Website yang Sudah Ada
+
+Berlaku untuk website statis apa pun, termasuk proyek **Next.js (static export)** seperti `hann-personal-porto` yang JSON-nya berada di `src/content/data/` dan asetnya di `public/`.
+
+### Langkah 1 — Inventarisasi konten ke koleksi
+
+Petakan setiap file JSON yang sudah ada menjadi koleksi di `data/schema.json`. Panel boleh menunjuk file JSON di path mana pun, jadi file tidak perlu dipindah.
+
+Contoh untuk `hann-personal-porto`:
+
+| Koleksi | `file` | `type` | Field yang diedit panel |
+| --- | --- | --- | --- |
+| `site` | `src/content/data/site.json` | `single` | `name`, `shortName`, `role`, `tagline`, `location`, `email`, `resumeUrl` (`file`, folder `public`, accept `.pdf,application/pdf`), `githubUrl` (`url`) |
+| `works` | `src/content/data/works.json` | `list`, `itemLabel: "title"` | `slug`, `title`, `category`, `date`, `year`, `client`, `duration`, `summary`, `cover` (`image`, folder `public/images/works`), `gallery` (`gallery`, folder `public/images/works`), `tags` (`tags`) |
+| `experience` | `src/content/data/experience.json` | `list`, `itemLabel: "role"` | `role`, `company`, `period`, `description`, plus `logo` (`image`) jika suatu saat ada gambar |
+| `clients` | `src/content/data/clients.json` | `list`, `itemLabel: "name"` | `name`, `sector` |
+| `services` | `src/content/data/services.json` | `list`, `itemLabel: "title"` | `title`, `description` |
+| `tools` | `src/content/data/tools.json` | `list`, `itemLabel: "name"` | `name`, `category`, `proficiency` (`number`), `description` |
+
+Yang tidak ditangani panel tetap aman di file JSON:
+
+- `works.json`: blok `body` (prose/image/demo), `coverVideo`, `links`, `livePreview`, dan properti lain yang tidak ada di `schema.json` dipertahankan karena panel menyalin objek asli sebelum menyimpan.
+- `story.json`, `approach.json`: struktur bersarang (`quote`, `gallery` objek `{src, alt, ratio}`, `imageMarquee`, `phases`) tidak cocok untuk field datar. Biarkan di luar skema, atau ratakan menjadi koleksi `list`/`gallery` bila ingin dikelola panel.
+- `home.ts`, `contact.ts`: teks UI statis, biarkan di kode.
+
+Jika ingin gambar di dalam `body` atau `gallery` objek bisa diedit dari panel, ubah frontend agar membaca field datar dari skema, misalnya `gallery: string[]` (path gambar) atau koleksi `list` terpisah untuk setiap blok. Alternatif paling kecil: cukup daftarkan cover dan field teks; gambar isi artikel tetap dikelola langsung lewat repo.
+
+### Langkah 2 — Sesuaikan field gambar dengan folder unggahan
+
+- Untuk proyek dengan folder `public/` (Next.js), set `folder: "public/images/works"` pada field `image`/`gallery`. Panel menyimpan path di JSON sebagai `public/images/works/<nama-file>`.
+- Website publik perlu memetakan path itu ke URL publik. Contoh helper Next.js:
+
+```ts
+export function asset(path: string): string {
+  if (/^(?:https?:)?\/\//.test(path) || path.startsWith("data:")) return path;
+  const clean = path.replace(/^\.?\//, "").replace(/^public\//, "");
+  return `${basePath}/${clean}`;
+}
+```
+
+- Jika memakai `liveUrl` di workspace, preview gambar di panel otomatis memakai URL tersebut.
+- Path lama seperti `/images/works/foo.jpg` tetap valid dan ditampilkan di preview. Mengganti gambar dari panel akan menulis path baru sesuai `folder`.
+
+### Langkah 3 — Buat/ubah `data/schema.json`
+
+Salin contoh di bagian [Kontrak `data/schema.json`](#kontrak-dataschemajson), lalu daftarkan koleksi sesuai tabel Langkah 1. File `data/schema.json` wajib ada di root repo target (bukan di `src/`).
+
+### Langkah 4 — Pastikan website membaca JSON yang sama
+
+- Website harus membaca file JSON yang ditunjuk `file` pada skema (mis. `src/content/data/works.json`). Untuk Next.js, import JSON yang sudah ada (`import works from "./data/works.json"`) langsung memakai file tersebut saat `npm run build`.
+- Pastikan frontend menangani nilai kosong: `image`/`file` bisa `""`, `gallery` bisa `[]`.
+- Pastikan frontend tidak hardcode jumlah item; daftar mengikuti isi array.
+
+### Langkah 5 — Uji dan hubungkan
+
+1. Jalankan build lokal (`npm run build` / buka via Live Server) dan bandingkan tampilan dengan versi lama.
+2. Tambahkan repo ke workspace panel, pilih koleksi, ubah satu teks, klik **Simpan Perubahan**.
+3. Periksa commit masuk, lalu cek website (deploy `push` otomatis). Jika perlu, ubah gambar atau unggah PDF dan verifikasi path di JSON.
+4. Jika tampilan berubah, perbaiki helper path/asset di website; skema dan panel tidak perlu diubah.
+
+Untuk website HTML/CSS/JS murni, ikuti `Panduan lengkap (Jangan dihapus)/panduan-migrasi-zero-ui-change.md` agar tampilan, CSS, dan animasi tetap utuh.
 
 ---
 
