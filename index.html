@@ -785,7 +785,7 @@
     }
     if (repoLookup.status === 'ok') {
       if (!repoLookup.repos.length) {
-        status.textContent = 'Tidak ada repo yang dapat diakses untuk owner ini. Isi nama repo manual.';
+        status.textContent = 'Tidak ada repo yang bisa dibaca & ditulis oleh token ini untuk owner tersebut. Isi nama repo manual.';
         return;
       }
       const repoInput = $('ws-repo');
@@ -809,10 +809,10 @@
         chip.append(nameSpan, typeSpan);
         box.appendChild(chip);
       }
-      status.textContent = 'Klik salah satu repo untuk mengisi kolom, atau ketik manual.';
+      status.textContent = 'Hanya repo dengan izin read & write pada token ini yang ditampilkan. Klik salah satu atau ketik manual.';
       return;
     }
-    status.textContent = 'Daftar repo akan muncul setelah owner dipilih.';
+    status.textContent = 'Daftar repo (hanya yang bisa dibaca & ditulis oleh token) akan muncul setelah owner dipilih.';
   }
   function syncRepoChips() {
     const box = $('ws-repo-options');

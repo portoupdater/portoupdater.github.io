@@ -5,6 +5,8 @@
  * Dipakai sebagai Admin Engine (dengan PAT) di portoupdater.github.io
  * maupun sebagai Public Reader (tanpa PAT) di website portofolio target.
  */
+const writeRepoCache = new Map();
+
 export class GitCMS {
   constructor({ owner, repo, branch = 'main', pat = '', liveUrl = '' } = {}) {
     this.owner = owner;
@@ -109,11 +111,14 @@ export class GitCMS {
   }
 
   /**
-   * Mengambil daftar repo milik owner yang dapat diakses oleh PAT
+   * Mengambil daftar repo milik owner yang benar-benar bisa dibaca & ditulis oleh PAT
    */
   async getRepos(owner) {
     const headers = this._headers(false);
     const target = String(owner || '').toLowerCase();
+    const cacheKey = `${this.pat}|${target}`;
+    if (writeRepoCache.has(cacheKey)) return writeRepoCache.get(cacheKey);
+
     const found = new Map();
     const collect = (list) => {
       if (!Array.isArray(list)) return;
@@ -130,26 +135,77 @@ export class GitCMS {
         }
       }
     };
-    const userRes = await fetch(
-      `${this.apiBase}/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member`,
-      { headers }
-    );
-    if (userRes.ok) collect(await userRes.json());
+    const fetchPages = async (url, maxPages = 5) => {
+      for (let page = 1; page <= maxPages; page += 1) {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}per_page=100&page=${page}`, { headers });
+        if (!res.ok) break;
+        const data = await res.json().catch(() => null);
+        if (!Array.isArray(data) || !data.length) break;
+        collect(data);
+        if (data.length < 100) break;
+      }
+    };
+    await fetchPages(`${this.apiBase}/user/repos?sort=updated&affiliation=owner,collaborator,organization_member`);
     if (!found.size) {
-      const orgRes = await fetch(
-        `${this.apiBase}/orgs/${encodeURIComponent(owner)}/repos?per_page=100&sort=updated`,
-        { headers }
-      );
-      if (orgRes.ok) collect(await orgRes.json());
+      await fetchPages(`${this.apiBase}/orgs/${encodeURIComponent(owner)}/repos?sort=updated`);
     }
     if (!found.size) {
-      const pubRes = await fetch(
-        `${this.apiBase}/users/${encodeURIComponent(owner)}/repos?per_page=100&sort=updated`,
-        { headers }
-      );
-      if (pubRes.ok) collect(await pubRes.json());
+      await fetchPages(`${this.apiBase}/users/${encodeURIComponent(owner)}/repos?sort=updated`);
     }
-    return [...found.values()];
+
+    // Deteksi tipe token: classic punya header X-OAuth-Scopes, fine-grained tidak.
+    let classicScopes = null;
+    try {
+      const meRes = await fetch(`${this.apiBase}/user`, { headers });
+      if (meRes.ok) {
+        const scopeHeader = meRes.headers.get('x-oauth-scopes');
+        if (scopeHeader !== null) {
+          classicScopes = scopeHeader.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+        }
+      }
+    } catch { /* diabaikan */ }
+
+    // Cek nyata izin tulis per repo.
+    const checkRepo = async (r) => {
+      const fullName = `${owner}/${r.name}`;
+      if (classicScopes) {
+        const scopeAllows = classicScopes.includes('repo') ||
+          (classicScopes.includes('public_repo') && !r.private);
+        if (!scopeAllows) return false;
+        const res = await fetch(`${this.apiBase}/repos/${fullName}`, { headers });
+        if (!res.ok) return false;
+        const data = await res.json().catch(() => null);
+        return Boolean(data && data.permissions && data.permissions.push);
+      }
+      // Fine-grained: buat blob kecil (tanpa commit/ref) yang butuh izin Contents: write.
+      const probe = await fetch(`${this.apiBase}/repos/${fullName}/git/blobs`, {
+        method: 'POST',
+        headers: this._headers(true),
+        body: JSON.stringify({ content: 'gitcms-write-check', encoding: 'utf-8' })
+      });
+      return probe.ok;
+    };
+
+    const candidates = [...found.values()].map((r, idx) => ({ r, idx }));
+    const verified = [];
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < candidates.length) {
+        const item = candidates[cursor];
+        cursor += 1;
+        try {
+          if (await checkRepo(item.r)) verified.push(item);
+        } catch { /* lewati repo yang gagal dicek */ }
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    verified.sort((a, b) => a.idx - b.idx);
+    const repos = verified.map((item) => item.r);
+
+    if (writeRepoCache.size >= 50) writeRepoCache.clear();
+    writeRepoCache.set(cacheKey, repos);
+    return repos;
   }
 
   /**
