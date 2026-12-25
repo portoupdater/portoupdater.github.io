@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GitCMS Control Panel - kelola banyak website portofolio statis langsung dari repositori GitHub.">
+  <title>GitCMS · Control Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: light; }
+    * { -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: #0f172a;
+      background-color: #f5f6fb;
+      background-image:
+        radial-gradient(60rem 32rem at 85% -8%, rgba(129, 140, 248, .16), transparent 60%),
+        radial-gradient(48rem 28rem at -10% 10%, rgba(167, 139, 250, .12), transparent 55%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: rgba(99, 102, 241, .2); }
+    *::-webkit-scrollbar { width: 9px; height: 9px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+    *::-webkit-scrollbar-thumb:hover { background: #94a3b8; background-clip: content-box; border: 2px solid transparent; }
+    body[data-theme="dark"] *::-webkit-scrollbar-thumb { background: #334155; background-clip: content-box; border: 2px solid transparent; }
+
+    /* ---------- Brand mark ---------- */
+    .brand-mark {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 2.35rem; height: 2.35rem; border-radius: .8rem; color: #fff; flex-shrink: 0;
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 48%, #a855f7 100%);
+      box-shadow: 0 10px 22px -10px rgba(79, 70, 229, .85);
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      border-radius: .75rem; padding: .625rem .95rem; border: 1px solid transparent;
+      font-size: .8125rem; font-weight: 600; line-height: 1.1; white-space: nowrap;
+      cursor: pointer; user-select: none;
+      transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, filter .15s ease, transform .12s ease;
+    }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:focus-visible, .icon-btn:focus-visible, .nav-item:focus-visible, .workflow-card:focus-visible, .ws-list-item button:focus-visible {
+      outline: 2px solid #6366f1; outline-offset: 2px;
+    }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary {
+      color: #fff; background: linear-gradient(135deg, #4f46e5, #6366f1 55%, #8b5cf6);
+      box-shadow: 0 10px 24px -12px rgba(79, 70, 229, .9);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); box-shadow: 0 12px 28px -12px rgba(79, 70, 229, .95); }
+    .btn-secondary { color: #334155; background: #fff; border-color: #e2e8f0; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+    .btn-secondary:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+    .btn-ghost { color: #475569; background: transparent; }
+    .btn-ghost:hover:not(:disabled) { background: #f1f5f9; color: #0f172a; }
+    .btn-danger { color: #b91c1c; background: #fff; border-color: #fecaca; }
+    .btn-danger:hover:not(:disabled) { background: #fef2f2; border-color: #fca5a5; }
+    .btn-sm { padding: .45rem .7rem; border-radius: .6rem; font-size: .75rem; gap: .35rem; }
+    .btn-lg { padding: .8rem 1.15rem; border-radius: .85rem; font-size: .875rem; }
+    .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      width: 2.25rem; height: 2.25rem; border-radius: .7rem; color: #64748b; background: transparent;
+      transition: background-color .15s ease, color .15s ease;
+    }
+    .icon-btn:hover:not(:disabled) { background: #f1f5f9; color: #0f172a; }
+    .icon-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ---------- Form controls ---------- */
+    .input {
+      width: 100%; border-radius: .8rem; border: 1px solid #e2e8f0; background: #fff;
+      padding: .65rem .85rem; font-size: .85rem; color: #0f172a; outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+    }
+    .input::placeholder { color: #94a3b8; }
+    .input:hover:not(:disabled) { border-color: #cbd5e1; }
+    .input:focus { border-color: #818cf8; box-shadow: 0 0 0 4px rgba(99, 102, 241, .12); }
+    .input:disabled { background: #f8fafc; color: #94a3b8; cursor: not-allowed; }
+    .input.input-has-action { padding-right: 2.75rem; }
+    textarea.input { resize: vertical; line-height: 1.65; }
+    .workspace-select { padding-left: 2.45rem; padding-right: 2.2rem; font-weight: 600; color: #1e293b; text-overflow: ellipsis; cursor: pointer; }
+    .field-icon-btn {
+      position: absolute; right: .35rem; top: 50%; transform: translateY(-50%);
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 2rem; height: 2rem; border-radius: .6rem; color: #64748b;
+      transition: background-color .15s ease, color .15s ease;
+    }
+    .field-icon-btn:hover { background: #f1f5f9; color: #0f172a; }
+    .label {
+      display: flex; align-items: center; gap: .3rem; margin-bottom: .45rem;
+      font-size: .68rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #64748b;
+    }
+    .field-hint { margin-top: .45rem; font-size: .72rem; line-height: 1.55; color: #94a3b8; }
+    .field-group { min-width: 0; }
+
+    /* ---------- Badges ---------- */
+    .badge {
+      display: inline-flex; align-items: center; gap: .3rem; width: fit-content;
+      border-radius: 999px; padding: .22rem .6rem; font-size: .68rem; font-weight: 700; line-height: 1.35;
+      white-space: nowrap;
+    }
+    .badge-indigo { color: #4338ca; background: #eef2ff; }
+    .badge-green { color: #047857; background: #ecfdf5; }
+    .badge-amber { color: #b45309; background: #fffbeb; }
+    .badge-rose { color: #be123c; background: #fff1f2; }
+    .badge-slate { color: #475569; background: #f1f5f9; }
+    .badge-sky { color: #0369a1; background: #f0f9ff; }
+
+    /* ---------- Shell navigation ---------- */
+    .app-sidebar { display: none; }
+    .mobile-nav { display: none; }
+    @media (min-width: 1024px) { .app-sidebar.is-visible { display: block; } }
+    @media (max-width: 1023.98px) { .mobile-nav.is-visible { display: block; } }
+    .nav-item {
+      display: flex; align-items: center; gap: .65rem; width: 100%;
+      border-radius: .8rem; padding: .62rem .75rem; text-align: left;
+      font-size: .8125rem; font-weight: 600; color: #64748b;
+      transition: background-color .15s ease, color .15s ease;
+    }
+    .nav-item:hover { background: #f8fafc; color: #0f172a; }
+    .nav-item.is-active { background: #eef2ff; color: #4338ca; }
+    .nav-item .nav-icon { display: inline-flex; flex-shrink: 0; }
+    .nav-item .nav-label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mobile-nav .nav-item {
+      width: auto; flex-shrink: 0; padding: .5rem .85rem; border: 1px solid #e2e8f0; background: #fff;
+      white-space: nowrap; border-radius: 999px; box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
+    }
+    .mobile-nav .nav-item .nav-label { flex: none; }
+    .mobile-nav .nav-item.is-active { border-color: #c7d2fe; background: #eef2ff; }
+
+    /* ---------- Dark Activity Log ---------- */
+    .log-entry {
+      display: grid; grid-template-columns: 62px 40px minmax(0, 1fr); gap: .55rem;
+      align-items: start; padding: .18rem 0; animation: logIn .18s ease-out;
+    }
+    .log-time { color: #64748b; font-size: .68rem; padding-top: .1rem; }
+    .log-tag {
+      display: inline-flex; justify-content: center; border-radius: .35rem; padding: .05rem .3rem;
+      font-size: .62rem; font-weight: 700; letter-spacing: .04em; margin-top: .05rem;
+    }
+    .log-msg { color: #e2e8f0; overflow-wrap: anywhere; }
+    .log-detail { grid-column: 3; color: #94a3b8; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .log-info .log-tag { color: #93c5fd; background: rgba(59, 130, 246, .14); }
+    .log-step .log-tag { color: #c4b5fd; background: rgba(139, 92, 246, .16); }
+    .log-step .log-msg { color: #ede9fe; }
+    .log-success .log-tag { color: #6ee7b7; background: rgba(16, 185, 129, .14); }
+    .log-success .log-msg { color: #d1fae5; }
+    .log-warn .log-tag { color: #fcd34d; background: rgba(245, 158, 11, .14); }
+    .log-warn .log-msg { color: #fef3c7; }
+    .log-error .log-tag { color: #fda4af; background: rgba(244, 63, 94, .16); }
+    .log-error .log-msg { color: #ffe4e6; }
+    @keyframes logIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ---------- Toasts ---------- */
+    .toast {
+      pointer-events: auto; display: flex; align-items: flex-start; gap: .7rem; width: 100%;
+      border-radius: 1rem; border: 1px solid #e2e8f0; background: #fff; padding: .85rem .9rem;
+      box-shadow: 0 22px 45px -20px rgba(15, 23, 42, .38); animation: toastIn .22s ease-out;
+    }
+    .toast.toast-leaving { animation: toastOut .18s ease-in forwards; }
+    .toast-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 2rem; height: 2rem; border-radius: .7rem; }
+    .toast-success .toast-icon { color: #059669; background: #ecfdf5; }
+    .toast-error .toast-icon { color: #e11d48; background: #fff1f2; }
+    .toast-warning .toast-icon { color: #d97706; background: #fffbeb; }
+    .toast-info .toast-icon { color: #4f46e5; background: #eef2ff; }
+    .toast .icon-btn { width: 1.75rem; height: 1.75rem; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes toastOut { to { opacity: 0; transform: translateY(6px) scale(.98); } }
+
+    /* ---------- Dialogs ---------- */
+    .modal-dialog {
+      margin: auto; padding: 0; border: none; border-radius: 1.5rem; background: #fff; color: #0f172a;
+      box-shadow: 0 36px 90px -28px rgba(15, 23, 42, .55); overflow: hidden;
+      width: min(720px, calc(100vw - 1.5rem)); max-width: none; max-height: calc(100vh - 2rem);
+    }
+    .modal-dialog.workspace-dialog { width: min(980px, calc(100vw - 1.5rem)); }
+    .modal-dialog::backdrop { background: rgba(15, 23, 42, .56); backdrop-filter: blur(4px); }
+    .dialog-shell { display: flex; flex-direction: column; max-height: calc(100vh - 2rem); min-height: 0; }
+
+    /* ---------- Workspace list ---------- */
+    .ws-list-item {
+      display: flex; align-items: center; gap: .4rem; border-radius: .9rem;
+      border: 1px solid transparent; padding: .6rem .55rem .6rem .75rem;
+      transition: background-color .15s ease, border-color .15s ease;
+    }
+    .ws-list-item:hover { background: #f8fafc; }
+    .ws-list-item.is-active { background: #eef2ff; border-color: #c7d2fe; }
+
+    /* ---------- Image inputs & previews ---------- */
+    .image-preview {
+      position: relative; width: 100%; height: 9rem; flex-shrink: 0; overflow: hidden;
+      border-radius: 1rem; border: 1px solid #e2e8f0; background: #f8fafc;
+    }
+    @media (min-width: 640px) { .image-preview { width: 10.5rem; } }
+
+    /* ---------- Workflow cards ---------- */
+    .workflow-card {
+      display: flex; width: 100%; align-items: center; gap: .75rem; text-align: left;
+      border-radius: 1rem; border: 1px solid #e2e8f0; background: #fff; padding: .75rem .8rem;
+      transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+    }
+    .workflow-card:hover { border-color: #c7d2fe; background: #fafaff; }
+    .workflow-card.is-active { border-color: #a5b4fc; background: #eef2ff; box-shadow: 0 0 0 3px rgba(99, 102, 241, .1); }
+    .workflow-card .workflow-icon { background: #f1f5f9; color: #64748b; transition: background-color .15s ease, color .15s ease; }
+    .workflow-card.is-active .workflow-icon { background: #fff; color: #4f46e5; }
+
+    /* ---------- Utility ---------- */
+    .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .skeleton {
+      background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%);
+      background-size: 400% 100%; animation: shimmer 1.4s ease infinite;
+    }
+    @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+    .spin-slow { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+<!-- Icon symbols -->
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 18 18"/><path d="M10.6 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17.7 17.7 0 0 1-3.2 4.3"/><path d="M6.6 6.7A17.5 17.5 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 5.3-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 4 14 8-14 8V4Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9"/><path d="M18 10.5c0 4-4 4.5-8.5 5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 8.3-8.3M17 5l3 3M14 8l3 3"/></symbol>
+</svg>
+
+<!-- Top Header -->
+<header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
+  <div class="mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <div class="mr-1 flex items-center gap-2.5">
+      <span class="brand-mark"><svg class="h-5 w-5" aria-hidden="true"><use href="#i-layers"></use></svg></span>
+      <span class="leading-tight">
+        <span class="block text-[15px] font-extrabold tracking-tight text-slate-900">GitCMS</span>
+        <span class="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 sm:block">Control Panel</span>
+      </span>
+    </div>
+
+    <div class="order-3 flex w-full min-w-0 items-center gap-2 lg:order-none lg:ml-4 lg:w-auto lg:max-w-[540px] lg:flex-1">
+      <div class="relative min-w-0 flex-1">
+        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><svg class="h-4 w-4" aria-hidden="true"><use href="#i-globe"></use></svg></span>
+        <select id="workspace-select" class="input workspace-select" aria-label="Pilih workspace website"></select>
+        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><svg class="h-4 w-4" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span>
+      </div>
+      <button id="btn-manage-workspace" type="button" class="btn btn-secondary" title="Kelola website" aria-label="Kelola website">
+        <svg class="h-4 w-4" aria-hidden="true"><use href="#i-sliders"></use></svg><span class="hidden xl:inline">Kelola</span>
+      </button>
+      <button id="btn-add-workspace" type="button" class="btn btn-primary" title="Tambah website" aria-label="Tambah website">
+        <svg class="h-4 w-4" aria-hidden="true"><use href="#i-plus"></use></svg><span class="hidden sm:inline">Tambah Website</span><span class="sm:hidden">Tambah</span>
+      </button>
+    </div>
+
+    <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
+      <button id="btn-export" type="button" class="btn btn-secondary" title="Export Backup JSON" aria-label="Export Backup JSON">
+        <svg class="h-4 w-4" aria-hidden="true"><use href="#i-download"></use></svg><span class="hidden xl:inline">Export</span>
+      </button>
+      <button id="btn-import" type="button" class="btn btn-secondary" title="Import Backup JSON" aria-label="Import Backup JSON">
+        <svg class="h-4 w-4" aria-hidden="true"><use href="#i-upload"></use></svg><span class="hidden xl:inline">Import</span>
+      </button>
+      <input id="import-file" type="file" accept="application/json,.json" class="hidden">
+    </div>
+  </div>
+</header>
+
+<!-- App Shell -->
+<div class="mx-auto flex w-full max-w-[1600px] items-start gap-6 px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+  <aside id="sidebar" class="app-sidebar w-60 shrink-0" aria-label="Navigasi koleksi">
+    <div class="sticky top-[86px] space-y-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <div class="px-2 pb-2 pt-1.5">
+          <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Workspace aktif</p>
+          <p id="side-ws-label" class="mt-1 truncate text-sm font-bold text-slate-900"></p>
+          <p id="side-ws-repo" class="mt-0.5 truncate font-mono text-[11px] text-slate-500"></p>
+          <span class="badge badge-indigo mt-2"><svg class="h-3 w-3" aria-hidden="true"><use href="#i-branch"></use></svg><span id="side-ws-branch">main</span></span>
+        </div>
+        <div class="my-2 h-px bg-slate-100"></div>
+        <p class="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Konten</p>
+        <nav id="nav-collections" class="space-y-1"></nav>
+        <div class="my-2 h-px bg-slate-100"></div>
+        <p class="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Otomasi</p>
+        <button id="nav-workflow" type="button" class="nav-item" data-key="__workflow__">
+          <span class="nav-icon"><svg class="h-[18px] w-[18px]" aria-hidden="true"><use href="#i-zap"></use></svg></span><span class="nav-label">Deploy &amp; Workflow</span>
+        </button>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white/60 p-4 text-[11.5px] leading-relaxed text-slate-500">
+        <div class="flex items-center gap-2 font-bold text-slate-700"><svg class="h-4 w-4 text-indigo-500" aria-hidden="true"><use href="#i-info"></use></svg>Catatan</div>
+        <p class="mt-1.5">Setiap simpan berarti commit ke repo target. Preview gambar memakai Live URL workspace, dengan fallback ke GitHub Raw.</p>
+      </div>
+    </div>
+  </aside>
+
+  <main class="min-w-0 flex-1">
+    <div id="mobile-nav" class="mobile-nav mb-5" aria-label="Navigasi koleksi"></div>
+    <div id="view-root"></div>
+
+    <!-- Activity Log -->
+    <section class="mt-7 overflow-hidden rounded-2xl border border-slate-800/10 bg-[#0b1220] text-slate-300 shadow-xl shadow-slate-900/10" aria-label="Activity Log">
+      <div class="flex items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <span class="relative flex h-2 w-2 shrink-0">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+          </span>
+          <h2 class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-300">Activity Log</h2>
+          <span id="log-count" class="rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] font-medium text-slate-400">0 aktivitas</span>
+        </div>
+        <button id="log-clear" type="button" class="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-400 transition hover:bg-white/[0.06] hover:text-slate-200">Bersihkan</button>
+      </div>
+      <div id="log-body" class="h-[250px] overflow-y-auto px-4 py-3 font-mono text-[11.5px] leading-5" role="log" aria-live="polite"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Dialogs -->
+<dialog id="workspace-dialog" class="modal-dialog workspace-dialog" aria-label="Tambah atau kelola website"></dialog>
+<dialog id="item-dialog" class="modal-dialog" aria-label="Form item koleksi"></dialog>
+
+<!-- Toasts -->
+<div id="toast-container" class="pointer-events-none fixed inset-x-4 bottom-4 z-[100] flex flex-col items-end gap-2 sm:left-auto sm:right-5 sm:bottom-5 sm:w-[380px]" aria-live="polite"></div>
+
+<script type="module">
+  import { GitCMS } from './core/git-cms.js';
+
+  const WORKSPACES_KEY = 'gitcms_workspaces';
+  const ACTIVE_KEY = 'gitcms_active_workspace';
+  const WORKFLOW_KEY = '__workflow__';
+  const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+  const LOG_MAX = 200;
+
+  const DEFAULT_SCHEMA = {
+    version: '1.0',
+    collections: [
+      {
+        id: 'profile',
+        label: 'Profil & Bio',
+        file: 'data/profile.json',
+        type: 'single',
+        fields: [
+          { key: 'name', label: 'Nama Lengkap', type: 'text' },
+          { key: 'role', label: 'Jabatan / Role', type: 'text' },
+          { key: 'tagline', label: 'Tagline Hero', type: 'text' },
+          { key: 'about', label: 'Tentang Saya', type: 'textarea' },
+          { key: 'avatar', label: 'Foto Profil', type: 'image' },
+          { key: 'location', label: 'Lokasi', type: 'text' },
+          { key: 'email', label: 'Email Kontak', type: 'text' },
+          { key: 'github', label: 'URL GitHub', type: 'url' },
+          { key: 'linkedin', label: 'URL LinkedIn', type: 'url' }
+        ]
+      },
+      {
+        id: 'projects',
+        label: 'Daftar Proyek',
+        file: 'data/projects.json',
+        type: 'list',
+        itemLabel: 'title',
+        fields: [
+          { key: 'title', label: 'Judul Proyek', type: 'text' },
+          { key: 'category', label: 'Kategori', type: 'text' },
+          { key: 'year', label: 'Tahun', type: 'text' },
+          { key: 'description', label: 'Deskripsi Singkat', type: 'textarea' },
+          { key: 'cover_image', label: 'Gambar Cover', type: 'image' },
+          { key: 'tags', label: 'Teknologi / Tags', type: 'tags' },
+          { key: 'demo_url', label: 'Link Demo / Repo', type: 'url' }
+        ]
+      }
+    ]
+  };
+
+  const DEFAULT_PROFILE = {
+    name: 'Nama Lengkap Anda',
+    role: 'Web Developer & Designer',
+    tagline: 'Membangun pengalaman web yang bersih, cepat, dan berkarakter.',
+    about: 'Tulis deskripsi singkat tentang diri Anda di sini.',
+    avatar: 'https://placehold.co/400x400/18181b/ffffff?text=Foto+Profil',
+    location: 'Jakarta, Indonesia',
+    email: 'email@contoh.com',
+    github: 'https://github.com/username',
+    linkedin: 'https://linkedin.com/in/username'
+  };
+
+  const DEFAULT_PROJECTS = [
+    {
+      title: 'Proyek Pertama',
+      category: 'Web Design',
+      year: '2026',
+      description: 'Deskripsi singkat proyek pertama Anda.',
+      cover_image: 'https://placehold.co/800x600/18181b/ffffff?text=Project+Preview',
+      tags: ['HTML', 'CSS', 'JavaScript'],
+      demo_url: 'https://github.com/username'
+    }
+  ];
+
+  const state = {
+    workspaces: [],
+    activeId: '',
+    activeWorkspace: null,
+    cms: null,
+    schema: null,
+    activeKey: null,
+    viewStatus: 'idle',
+    viewError: null,
+    collection: null,
+    singleData: null,
+    listData: null,
+    triggeringWorkflow: false,
+    connecting: false,
+    connecting_dummy: false,
+    connectSeq: 0,
+    viewSeq: 0,
+    workflowSeq: 0,
+    dirty: false,
+    savingSingle: false,
+    bootstrapping: false,
+    activeEditor: null,
+    workflows: [],
+    workflowsLoading: false,
+    workflowError: null,
+    workflowId: '',
+    workflowInputsText: '',
+    logCount: 0,
+    itemDialogSession: null
+  };
+
+  let uidCounter = 0;
+  const $ = (id) => document.getElementById(id);
+
+  const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
+  }
+  function icon(name, cls = 'h-4 w-4') {
+    return `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+  }
+  function spinnerSvg(cls = 'h-4 w-4') {
+    return `<svg class="${cls} animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4z"></path></svg>`;
+  }
+  function safeHttpUrl(value) {
+    const raw = String(value ?? '').trim();
+    if (!raw) return '';
+    try {
+      const url = new URL(raw);
+      return (url.protocol === 'http:' || url.protocol === 'https:') ? url.href : '';
+    } catch { return ''; }
+  }
+  function normalizeHttpUrl(value) {
+    const raw = String(value ?? '').trim();
+    if (!raw) return '';
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+      return url.href.replace(/\/+$/, '');
+    } catch { return null; }
+  }
+  function describeError(err) {
+    const msg = String(typeof err === 'string' ? err : (err && err.message ? err.message : 'Terjadi kesalahan yang tidak diketahui.'));
+    if (/failed to fetch|networkerror|load failed|fetch failed|network request failed/i.test(msg)) {
+      return 'Tidak dapat terhubung ke GitHub API. Periksa koneksi internet Anda.';
+    }
+    if (/bad credentials/i.test(msg)) return 'Token tidak valid atau sudah kedaluwarsa. Periksa kembali PAT workspace.';
+    if (/resource not accessible by (personal access token|integration)|forbidden|permission/i.test(msg)) {
+      return 'Token tidak memiliki izin yang cukup. Pastikan PAT punya akses Contents dan Actions (Read & Write) ke repo target.';
+    }
+    if (/not found/i.test(msg)) return 'Repositori atau data tidak ditemukan. Periksa owner, nama repo, branch, dan akses PAT.';
+    if (/sha.*(doesn't match|does not match|is not.*current)|409|conflict/i.test(msg)) {
+      return 'Data di repositori sudah berubah sejak terakhir dimuat. Muat ulang data lalu coba lagi.';
+    }
+    if (/gagal memuat daftar workflow/i.test(msg)) return 'Daftar workflow tidak dapat dimuat. Pastikan PAT memiliki izin Actions (Read).';
+    if (/gagal memicu workflow/i.test(msg)) return 'Workflow tidak dapat dipicu. Pastikan workflow punya trigger workflow_dispatch dan aktif di branch target.';
+    if (/gagal mengunggah media/i.test(msg)) return 'Gambar gagal diunggah. Pastikan ukuran file wajar dan PAT punya izin Contents (Read & Write).';
+    return msg;
+  }
+
+  /* ---------- Activity Log ---------- */
+  function log(message, level = 'info') {
+    const body = $('log-body');
+    if (!body) return;
+    const tags = { info: 'INFO', success: 'OK', warn: 'WARN', error: 'ERR', step: 'STEP' };
+    const row = document.createElement('div');
+    row.className = `log-entry log-${level}`;
+    const time = document.createElement('span');
+    time.className = 'log-time';
+    time.textContent = new Date().toLocaleTimeString('id-ID', { hour12: false });
+    const tag = document.createElement('span');
+    tag.className = 'log-tag';
+    tag.textContent = tags[level] || 'INFO';
+    const msg = document.createElement('span');
+    msg.className = 'log-msg';
+    msg.textContent = String(message);
+    row.append(time, tag, msg);
+    body.appendChild(row);
+    while (body.children.length > LOG_MAX) body.removeChild(body.firstElementChild);
+    state.logCount += 1;
+    const counter = $('log-count');
+    if (counter) counter.textContent = `${state.logCount} aktivitas`;
+    body.scrollTop = body.scrollHeight;
+  }
+  function clearLog() {
+    const body = $('log-body');
+    if (body) body.replaceChildren();
+    state.logCount = 0;
+    const counter = $('log-count');
+    if (counter) counter.textContent = '0 aktivitas';
+  }
+
+  /* ---------- Toasts ---------- */
+  function toast(title, message = '', type = 'info', duration = 4800) {
+    const container = $('toast-container');
+    if (!container) return;
+    const iconName = type === 'success' ? 'check-circle' : type === 'error' ? 'alert' : type === 'warning' ? 'alert' : 'info';
+    const el = document.createElement('div');
+    el.className = `toast toast-${type}`;
+    el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    el.innerHTML = `<span class="toast-icon">${icon(iconName, 'h-5 w-5')}</span><div class="min-w-0 flex-1"><p class="text-sm font-semibold leading-snug text-slate-900">${escapeHtml(title)}</p>${message ? `<p class="mt-0.5 break-words text-xs leading-relaxed text-slate-500">${escapeHtml(message)}</p>` : ''}</div><button type="button" class="icon-btn shrink-0" aria-label="Tutup notifikasi">${icon('x', 'h-4 w-4')}</button>`;
+    const dismiss = () => {
+      if (!el.isConnected) return;
+      el.classList.add('toast-leaving');
+      setTimeout(() => el.remove(), 180);
+    };
+    el.querySelector('button').addEventListener('click', dismiss);
+    container.appendChild(el);
+    while (container.children.length > 4) container.firstElementChild.remove();
+    if (duration > 0) setTimeout(dismiss, duration);
+  }
+
+  function setButtonBusy(btn, busy, label = '') {
+    if (!btn) return;
+    if (busy) {
+      if (btn.dataset.busyActive === '1') return;
+      btn.dataset.busyActive = '1';
+      btn.dataset.prevDisabled = btn.disabled ? '1' : '0';
+      btn.dataset.prevHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `${spinnerSvg('h-4 w-4')}${label ? `<span>${escapeHtml(label)}</span>` : ''}`;
+    } else if (btn.dataset.busyActive === '1') {
+      btn.dataset.busyActive = '0';
+      btn.innerHTML = btn.dataset.prevHtml || btn.innerHTML;
+      btn.disabled = btn.dataset.prevDisabled === '1';
+      delete btn.dataset.prevHtml;
+      delete btn.dataset.prevDisabled;
+    }
+  }
+
+  /* ---------- Workspace helpers ---------- */
+  function genId(prefix = 'ws') {
+    return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  }
+  function isValidOwner(value) { return /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(value); }
+  function isValidRepo(value) { return /^[A-Za-z0-9._-]+$/.test(value) && value !== '.' && value !== '..' && value.length <= 100; }
+  function isValidBranch(value) {
+    return value.length > 0 && value.length <= 120 && /^[A-Za-z0-9._/-]+$/.test(value) &&
+      !value.startsWith('/') && !value.endsWith('/') && !value.includes('//') && !value.includes('..');
+  }
+  function normalizeImportedWorkspace(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const owner = String(raw.owner ?? '').trim();
+    const repo = String(raw.repo ?? '').trim().replace(/\.git$/i, '');
+    const pat = String(raw.pat ?? raw.token ?? '').trim();
+    if (!isValidOwner(owner) || !isValidRepo(repo) || !pat) return null;
+    const liveUrl = normalizeHttpUrl(raw.liveUrl);
+    if (liveUrl === null) return null;
+    const branchRaw = String(raw.branch ?? 'main').trim() || 'main';
+    return {
+      id: String(raw.id ?? '').trim() || genId(),
+      label: String(raw.label ?? '').trim() || `${owner}/${repo}`,
+      owner,
+      repo,
+      branch: isValidBranch(branchRaw) ? branchRaw : 'main',
+      liveUrl,
+      pat
+    };
+  }
+  function trySaveWorkspacesToStorage(list) {
+    try {
+      localStorage.setItem(WORKSPACES_KEY, JSON.stringify(list));
+      return true;
+    } catch (err) {
+      log(`Gagal menyimpan workspace ke localStorage: ${err.message || err}`, 'error');
+      return false;
+    }
+  }
+  function persistActiveId(id) {
+    try {
+      if (id) localStorage.setItem(ACTIVE_KEY, id);
+      else localStorage.removeItem(ACTIVE_KEY);
+    } catch { /* localStorage tidak tersedia */ }
+  }
+  function renderHeaderControls() {
+    const select = $('workspace-select');
+    if (!select) return;
+    select.replaceChildren();
+    if (!state.workspaces.length) {
+      const opt = new Option('Belum ada workspace', '');
+      opt.disabled = true;
+      select.add(opt);
+      select.disabled = true;
+      select.value = '';
+    } else {
+      for (const ws of state.workspaces) {
+        select.add(new Option(`${ws.label} — ${ws.owner}/${ws.repo}`, ws.id));
+      }
+      select.disabled = state.connecting || state.bootstrapping;
+      select.value = state.workspaces.some((w) => w.id === state.activeId) ? state.activeId : '';
+    }
+    const exportBtn = $('btn-export');
+    if (exportBtn) exportBtn.disabled = state.workspaces.length === 0;
+  }
+
+  /* ---------- Workspace modal ---------- */
+  let wsModal = { mode: 'add', editingId: null, saving: false };
+
+  function showWorkspaceFormError(message) {
+    const box = $('ws-form-error');
+    if (!box) return;
+    box.textContent = message;
+    box.classList.remove('hidden');
+  }
+  function focusWsForm() {
+    setTimeout(() => { const input = $('ws-label'); if (input) input.focus(); }, 40);
+  }
+  function openWorkspaceModal({ editingId = null } = {}) {
+    const dialog = $('workspace-dialog');
+    if (!dialog) return;
+    const editing = editingId ? state.workspaces.find((w) => w.id === editingId) || null : null;
+    wsModal = { mode: editing ? 'edit' : 'add', editingId: editing ? editing.id : null, saving: false };
+    renderWorkspaceModal();
+    if (!dialog.open) dialog.showModal();
+    focusWsForm();
+  }
+  function closeWorkspaceModal() {
+    const dialog = $('workspace-dialog');
+    if (!dialog || wsModal.saving) return;
+    if (dialog.open) dialog.close();
+    dialog.innerHTML = '';
+    wsModal = { mode: 'add', editingId: null, saving: false };
+  }
+  function renderWorkspaceModal() {
+    const dialog = $('workspace-dialog');
+    if (!dialog) return;
+    const editing = wsModal.editingId ? state.workspaces.find((w) => w.id === wsModal.editingId) || null : null;
+    const isEdit = Boolean(editing);
+    const ws = editing || { label: '', owner: '', repo: '', branch: 'main', liveUrl: '', pat: '' };
+    const submitLabel = isEdit ? (editing.id === state.activeId ? 'Simpan & Hubungkan Ulang' : 'Simpan Perubahan') : 'Simpan & Hubungkan';
+    const listHTML = state.workspaces.length
+      ? state.workspaces.map((w) => `
+          <div class="ws-list-item ${wsModal.editingId === w.id ? 'is-active' : ''}">
+            <button type="button" class="flex min-w-0 flex-1 items-center gap-2 text-left" data-ws-edit="${escapeHtml(w.id)}">
+              <span class="min-w-0 flex-1">
+                <span class="flex items-center gap-2"><span class="truncate text-[13px] font-bold text-slate-800">${escapeHtml(w.label)}</span>${w.id === state.activeId ? '<span class="badge badge-green">Aktif</span>' : ''}</span>
+                <span class="mt-0.5 block truncate font-mono text-[10.5px] text-slate-500">${escapeHtml(w.owner)}/${escapeHtml(w.repo)}</span>
+                <span class="mt-0.5 block text-[10.5px] text-slate-400">Branch ${escapeHtml(w.branch)}</span>
+              </span>
+            </button>
+            <button type="button" class="icon-btn text-slate-400 hover:bg-rose-50 hover:text-rose-600" data-ws-delete="${escapeHtml(w.id)}" title="Hapus workspace" aria-label="Hapus workspace ${escapeHtml(w.label)}">${icon('trash', 'h-3.5 w-3.5')}</button>
+          </div>`).join('')
+      : `<div class="rounded-2xl border border-dashed border-slate-200 px-4 py-7 text-center text-xs leading-relaxed text-slate-400">Belum ada website terdaftar.<br>Isi form di samping untuk menambah workspace pertama.</div>`;
+
+    dialog.innerHTML = `
+      <div class="dialog-shell">
+        <div class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600">Workspace</p>
+            <h2 class="mt-1 text-lg font-extrabold tracking-tight text-slate-900">Tambah / Kelola Website</h2>
+            <p class="mt-0.5 text-xs leading-relaxed text-slate-500">Setiap website memakai repositori dan Fine-Grained PAT sendiri.</p>
+          </div>
+          <button type="button" id="ws-close" class="icon-btn" aria-label="Tutup">${icon('x', 'h-5 w-5')}</button>
+        </div>
+        <div class="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[290px_minmax(0,1fr)] lg:overflow-hidden">
+          <div class="flex min-h-0 flex-col border-b border-slate-200 lg:border-b-0 lg:border-r">
+            <div class="flex items-center justify-between gap-2 px-4 pb-2.5 pt-4 sm:px-5">
+              <div class="flex items-center gap-2">
+                <h3 class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Website Terdaftar</h3>
+                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">${state.workspaces.length}</span>
+              </div>
+              <button type="button" id="ws-add-new" class="btn btn-secondary btn-sm">${icon('plus', 'h-3.5 w-3.5')} Baru</button>
+            </div>
+            <div id="ws-list" class="max-h-[220px] space-y-1.5 overflow-y-auto px-3 pb-4 sm:px-4 lg:max-h-none lg:min-h-0 lg:flex-1">${listHTML}</div>
+          </div>
+          <div class="flex min-h-0 flex-col">
+            <div class="px-5 pb-1 pt-4 sm:px-6">
+              <h3 class="text-base font-extrabold tracking-tight text-slate-900">${isEdit ? 'Edit Workspace' : 'Tambah Website Baru'}</h3>
+              <p class="mt-0.5 text-xs leading-relaxed text-slate-500">${isEdit ? 'Perbarui konfigurasi, lalu hubungkan ulang jika workspace ini sedang aktif.' : 'Isi detail repositori target dan token aksesnya.'}</p>
+            </div>
+            <form id="ws-form" class="flex min-h-0 flex-1 flex-col" autocomplete="off">
+              <div class="flex-1 space-y-4 px-5 py-4 sm:px-6 lg:min-h-0 lg:overflow-y-auto">
+                <div>
+                  <label class="label" for="ws-label">Nama Label Website <span class="text-rose-500">*</span></label>
+                  <input id="ws-label" type="text" class="input" value="${escapeHtml(ws.label)}" placeholder="Portofolio Saya" maxlength="80" required>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label class="label" for="ws-owner">Target GitHub Owner <span class="text-rose-500">*</span></label>
+                    <input id="ws-owner" type="text" class="input" value="${escapeHtml(ws.owner)}" placeholder="username" required spellcheck="false" autocapitalize="none">
+                  </div>
+                  <div>
+                    <label class="label" for="ws-repo">Target Nama Repo <span class="text-rose-500">*</span></label>
+                    <input id="ws-repo" type="text" class="input" value="${escapeHtml(ws.repo)}" placeholder="username.github.io" required spellcheck="false" autocapitalize="none">
+                  </div>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label class="label" for="ws-branch">Branch</label>
+                    <input id="ws-branch" type="text" class="input" value="${escapeHtml(ws.branch || 'main')}" placeholder="main" spellcheck="false" autocapitalize="none">
+                  </div>
+                  <div>
+                    <label class="label" for="ws-live">Live Website URL</label>
+                    <input id="ws-live" type="url" class="input" value="${escapeHtml(ws.liveUrl)}" placeholder="https://username.github.io" spellcheck="false" autocapitalize="none">
+                  </div>
+                </div>
+                <div>
+                  <label class="label" for="ws-pat">Fine-Grained PAT <span class="text-rose-500">*</span></label>
+                  <div class="relative">
+                    <input id="ws-pat" type="password" class="input input-has-action" value="${escapeHtml(ws.pat)}" placeholder="github_pat_..." required autocomplete="new-password" spellcheck="false">
+                    <button type="button" id="ws-pat-toggle" class="field-icon-btn" title="Tampilkan PAT" aria-label="Tampilkan PAT">${icon('eye', 'h-4 w-4')}</button>
+                  </div>
+                  <p class="field-hint">Butuh izin <span class="font-semibold text-slate-500">Contents</span> dan <span class="font-semibold text-slate-500">Actions</span> (Read &amp; Write) pada repo target. Token disimpan di localStorage browser ini.</p>
+                </div>
+                <p class="rounded-xl bg-slate-50 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-500">${icon('info', 'mr-1 inline h-3.5 w-3.5 -translate-y-px text-slate-400')}Live URL dipakai untuk preview gambar lintas domain. Jika kosong atau belum ter-deploy, preview memakai GitHub Raw.</p>
+              </div>
+              <div class="shrink-0 border-t border-slate-200 bg-slate-50/70 px-5 py-4 sm:px-6">
+                <div id="ws-form-error" class="mb-3 hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-rose-700"></div>
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                  ${isEdit ? '<button type="button" id="ws-cancel-edit" class="btn btn-ghost mr-auto">Batalkan Edit</button>' : ''}
+                  <button type="submit" id="ws-submit" class="btn btn-primary">${icon(isEdit ? 'save' : 'plus', 'h-4 w-4')}<span>${submitLabel}</span></button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>`;
+
+    $('ws-close').addEventListener('click', closeWorkspaceModal);
+    $('ws-add-new').addEventListener('click', () => {
+      if (wsModal.saving) return;
+      wsModal.mode = 'add'; wsModal.editingId = null;
+      renderWorkspaceModal(); focusWsForm();
+    });
+    const cancelEdit = $('ws-cancel-edit');
+    if (cancelEdit) cancelEdit.addEventListener('click', () => {
+      if (wsModal.saving) return;
+      wsModal.mode = 'add'; wsModal.editingId = null;
+      renderWorkspaceModal(); focusWsForm();
+    });
+    $('ws-list').addEventListener('click', (e) => {
+      if (wsModal.saving || !(e.target instanceof Element)) return;
+      const delBtn = e.target.closest('[data-ws-delete]');
+      if (delBtn) { handleDeleteWorkspace(delBtn.dataset.wsDelete); return; }
+      const editBtn = e.target.closest('[data-ws-edit]');
+      if (editBtn) {
+        wsModal.mode = 'edit'; wsModal.editingId = editBtn.dataset.wsEdit;
+        renderWorkspaceModal(); focusWsForm();
+      }
+    });
+    const patInput = $('ws-pat');
+    $('ws-pat-toggle').addEventListener('click', () => {
+      const show = patInput.type === 'password';
+      patInput.type = show ? 'text' : 'password';
+      const btn = $('ws-pat-toggle');
+      btn.innerHTML = icon(show ? 'eye-off' : 'eye', 'h-4 w-4');
+      btn.setAttribute('aria-label', show ? 'Sembunyikan PAT' : 'Tampilkan PAT');
+      btn.title = show ? 'Sembunyikan PAT' : 'Tampilkan PAT';
+    });
+    ['ws-label', 'ws-owner', 'ws-repo', 'ws-branch', 'ws-live', 'ws-pat'].forEach((id) => {
+      const input = $(id);
+      if (input) input.addEventListener('input', () => { const box = $('ws-form-error'); if (box) box.classList.add('hidden'); });
+    });
+    $('ws-form').addEventListener('submit', handleWorkspaceFormSubmit);
+  }
+
+  async function handleWorkspaceFormSubmit(e) {
+    e.preventDefault();
+    if (wsModal.saving) return;
+    const editing = wsModal.editingId ? state.workspaces.find((w) => w.id === wsModal.editingId) || null : null;
+    const isEdit = Boolean(editing);
+    const owner = $('ws-owner').value.trim();
+    const repo = $('ws-repo').value.trim().replace(/\.git$/i, '');
+    const label = $('ws-label').value.trim() || `${owner}/${repo}`;
+    const branch = $('ws-branch').value.trim() || 'main';
+    const liveUrl = normalizeHttpUrl($('ws-live').value);
+    const pat = $('ws-pat').value.trim();
+    if (!isValidOwner(owner)) return showWorkspaceFormError('Target GitHub Owner tidak valid. Gunakan huruf, angka, atau tanda hubung.');
+    if (!isValidRepo(repo)) return showWorkspaceFormError('Target nama repo tidak valid. Gunakan huruf, angka, titik, garis bawah, atau tanda hubung.');
+    if (!isValidBranch(branch)) return showWorkspaceFormError('Nama branch tidak valid. Contoh yang benar: main atau feature/porto-baru.');
+    if (liveUrl === null) return showWorkspaceFormError('Live Website URL harus diawali http:// atau https://, atau kosongkan.');
+    if (!pat) return showWorkspaceFormError('Fine-Grained PAT wajib diisi.');
+
+    const willSwitch = !isEdit || editing.id === state.activeId;
+    if (willSwitch) {
+      if (state.bootstrapping) return showWorkspaceFormError('Inisialisasi sedang berjalan. Tunggu hingga selesai.');
+      if (state.savingSingle) return showWorkspaceFormError('Proses simpan konten sedang berjalan. Tunggu sebentar lalu coba lagi.');
+      if (state.dirty && !window.confirm('Menyimpan workspace ini akan memuat ulang data dan membuang perubahan konten yang belum disimpan. Lanjutkan?')) return;
+    }
+
+    const ws = {
+      id: isEdit ? editing.id : genId(),
+      label, owner, repo, branch, liveUrl, pat
+    };
+    const next = isEdit ? state.workspaces.map((w) => (w.id === ws.id ? ws : w)) : [...state.workspaces, ws];
+    wsModal.saving = true;
+    const submitBtn = $('ws-submit');
+    setButtonBusy(submitBtn, true, isEdit ? 'Menyimpan...' : 'Menghubungkan...');
+    if (!trySaveWorkspacesToStorage(next)) {
+      wsModal.saving = false;
+      setButtonBusy(submitBtn, false);
+      return showWorkspaceFormError('Gagal menyimpan workspace ke localStorage browser. Periksa ruang penyimpanan atau mode privat browser.');
+    }
+    state.workspaces = next;
+    log(isEdit ? `Workspace diperbarui: ${ws.label} (${ws.owner}/${ws.repo}).` : `Workspace ditambahkan: ${ws.label} (${ws.owner}/${ws.repo}).`, 'success');
+    wsModal.saving = false;
+    closeWorkspaceModal();
+    if (isEdit && editing.id !== state.activeId) {
+      renderHeaderControls();
+      toast('Workspace diperbarui', `${ws.label} tersimpan. Workspace aktif tidak berubah.`, 'success');
+      return;
+    }
+    toast(isEdit ? 'Workspace diperbarui' : 'Workspace ditambahkan', `${ws.label} siap dihubungkan.`, 'success', 3200);
+    await connectWorkspace(ws.id);
+  }
+
+  async function handleDeleteWorkspace(id) {
+    if (wsModal.saving) return;
+    const ws = state.workspaces.find((w) => w.id === id);
+    if (!ws) return;
+    if (state.bootstrapping || state.savingSingle) {
+      toast('Tunggu sebentar', 'Selesaikan proses inisialisasi atau simpan yang sedang berjalan.', 'warning');
+      return;
+    }
+    const isActive = ws.id === state.activeId;
+    const msg = `Hapus workspace "${ws.label}"?\n\nKonfigurasi dan PAT website ini akan dihapus dari browser. Konten di repositori GitHub tidak ikut terhapus.` + (isActive && state.dirty ? '\n\nPerubahan konten yang belum disimpan juga akan dibuang.' : '');
+    if (!window.confirm(msg)) return;
+    const next = state.workspaces.filter((w) => w.id !== id);
+    if (!trySaveWorkspacesToStorage(next)) {
+      toast('Gagal menghapus workspace', 'localStorage browser tidak dapat ditulis.', 'error');
+      return;
+    }
+    state.workspaces = next;
+    log(`Workspace dihapus: ${ws.label} (${ws.owner}/${ws.repo}).`, 'warn');
+    toast('Workspace dihapus', `${ws.label} telah dihapus dari daftar browser ini.`, 'info');
+    if (isActive) {
+      closeWorkspaceModal();
+      const nextActive = state.workspaces[0] || null;
+      if (nextActive) await connectWorkspace(nextActive.id);
+      else clearActiveWorkspace();
+      return;
+    }
+    renderHeaderControls();
+    if (wsModal.editingId === id) { wsModal.mode = 'add'; wsModal.editingId = null; }
+    const dialog = $('workspace-dialog');
+    if (dialog && dialog.open) { renderWorkspaceModal(); focusWsForm(); }
+  }
+
+  async function handleWorkspaceSelectChange(e) {
+    const select = e.currentTarget;
+    const nextId = select.value;
+    if (!nextId || nextId === state.activeId) return;
+    if (!canLeaveCurrentView('Pindah workspace akan membuang perubahan yang belum disimpan. Lanjutkan?')) {
+      select.value = state.activeId || '';
+      return;
+    }
+    await connectWorkspace(nextId);
+  }
+
+  /* ---------- Export / Import Backup ---------- */
+  function exportWorkspacesBackup() {
+    if (!state.workspaces.length) {
+      toast('Tidak ada workspace', 'Tambahkan minimal satu workspace sebelum membuat backup.', 'warning');
+      return;
+    }
+    const payload = {
+      app: 'GitCMS Control Panel',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      activeWorkspaceId: state.activeId,
+      workspaces: state.workspaces.map((w) => ({ id: w.id, label: w.label, owner: w.owner, repo: w.repo, branch: w.branch, liveUrl: w.liveUrl, pat: w.pat }))
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gitcms-workspaces-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    log(`Backup workspace diekspor (${state.workspaces.length} workspace).`, 'success');
+    toast('Backup diekspor', 'File backup berisi PAT. Simpan file tersebut di tempat yang aman.', 'success', 6000);
+  }
+
+  async function handleImportFile(e) {
+    const input = e.currentTarget;
+    const file = input.files && input.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      let parsed;
+      try { parsed = JSON.parse(text); } catch { throw new Error('File bukan JSON yang valid.'); }
+      const rawList = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.workspaces) ? parsed.workspaces : null);
+      if (!rawList) throw new Error('Struktur backup tidak dikenali. Cari array "workspaces" di dalam file.');
+      const incoming = rawList.map(normalizeImportedWorkspace).filter(Boolean);
+      if (!incoming.length) throw new Error('Tidak ada workspace valid di file backup. Pastikan owner, repo, dan PAT terisi.');
+      const next = state.workspaces.slice();
+      let added = 0, updated = 0;
+      for (const ws of incoming) {
+        const idx = next.findIndex((w) => w.id === ws.id);
+        if (idx >= 0) { next[idx] = ws; updated += 1; }
+        else { next.push(ws); added += 1; }
+      }
+      if (!trySaveWorkspacesToStorage(next)) throw new Error('Gagal menyimpan workspace ke localStorage browser.');
+      state.workspaces = next;
+      log(`Import backup selesai: ${added} ditambahkan, ${updated} diperbarui.`, 'success');
+      toast('Backup diimpor', `${added} workspace ditambahkan, ${updated} diperbarui.`, 'success', 5000);
+      renderHeaderControls();
+      const activeValid = state.activeId && next.some((w) => w.id === state.activeId);
+      if (!activeValid) {
+        const backupActive = parsed && !Array.isArray(parsed) ? String(parsed.activeWorkspaceId || '') : '';
+        const targetId = next.some((w) => w.id === backupActive) ? backupActive : next[0].id;
+        await connectWorkspace(targetId);
+      } else {
+        const dialog = $('workspace-dialog');
+        if (dialog && dialog.open) renderWorkspaceModal();
+      }
+    } catch (err) {
+      const msg = describeError(err);
+      log(`Import backup gagal: ${msg}`, 'error');
+      toast('Gagal import backup', msg, 'error', 6500);
+    } finally {
+      input.value = '';
+    }
+  }
+
+  /* ---------- Schema helpers ---------- */
+  const FIELD_TYPES = ['text', 'textarea', 'image', 'url', 'tags', 'number'];
+  function normalizeSchema(raw) {
+    const cols = Array.isArray(raw && raw.collections) ? raw.collections : [];
+    const used = new Set();
+    const collections = [];
+    cols.forEach((c, idx) => {
+      if (!c || typeof c !== 'object' || typeof c.file !== 'string' || !c.file.trim()) return;
+      const file = c.file.trim().replace(/^\.\//, '');
+      let key = String(c.id ?? c.key ?? '').trim() || `collection-${idx + 1}`;
+      while (used.has(key)) key = `${key}-${idx + 1}`;
+      used.add(key);
+      const fields = (Array.isArray(c.fields) ? c.fields : []).map((f) => {
+        if (!f || typeof f !== 'object') return null;
+        const fkey = String(f.key ?? f.name ?? '').trim();
+        if (!fkey) return null;
+        const typeRaw = String(f.type ?? 'text').trim().toLowerCase();
+        const type = FIELD_TYPES.includes(typeRaw) ? typeRaw : 'text';
+        return { key: fkey, label: String(f.label ?? fkey), type };
+      }).filter(Boolean);
+      collections.push({
+        key,
+        label: String(c.label ?? key),
+        file,
+        type: c.type === 'list' ? 'list' : 'single',
+        itemLabel: c.itemLabel ? String(c.itemLabel) : '',
+        fields
+      });
+    });
+    return { version: (raw && raw.version) || '1.0', collections };
+  }
+  function collectionIcon(col) { return col.type === 'single' ? 'user' : 'layers'; }
+  function formatBytes(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  /* ---------- Navigation & sidebar ---------- */
+  function navButton(key, label, iconName) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nav-item';
+    btn.dataset.key = key;
+    const iconSpan = document.createElement('span');
+    iconSpan.className = 'nav-icon';
+    iconSpan.innerHTML = icon(iconName, 'h-[18px] w-[18px]');
+    const labelSpan = document.createElement('span');
+    labelSpan.className = 'nav-label';
+    labelSpan.textContent = label;
+    btn.append(iconSpan, labelSpan);
+    return btn;
+  }
+  function renderNavActive() {
+    document.querySelectorAll('.nav-item[data-key]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.key === state.activeKey);
+    });
+  }
+  function renderNav() {
+    const cols = state.schema && Array.isArray(state.schema.collections) ? state.schema.collections : [];
+    const hasSchema = cols.length > 0;
+    const nav = $('nav-collections');
+    if (nav) {
+      nav.replaceChildren();
+      if (hasSchema) cols.forEach((col) => nav.appendChild(navButton(col.key, col.label, collectionIcon(col))));
+    }
+    const mobile = $('mobile-nav');
+    if (mobile) {
+      mobile.replaceChildren();
+      if (hasSchema) {
+        cols.forEach((col) => mobile.appendChild(navButton(col.key, col.label, collectionIcon(col))));
+        mobile.appendChild(navButton(WORKFLOW_KEY, 'Deploy & Workflow', 'zap'));
+      }
+    }
+    const sidebar = $('sidebar');
+    if (sidebar) sidebar.classList.toggle('is-visible', hasSchema);
+    if (mobile) mobile.classList.toggle('is-visible', hasSchema);
+    renderNavActive();
+  }
+  function updateSidebar() {
+    const ws = state.activeWorkspace;
+    const label = $('side-ws-label');
+    const repo = $('side-ws-repo');
+    const branch = $('side-ws-branch');
+    if (label) label.textContent = ws ? ws.label : '—';
+    if (repo) repo.textContent = ws ? `${ws.owner}/${ws.repo}` : 'Belum ada workspace';
+    if (branch) branch.textContent = ws ? (ws.branch || 'main') : 'main';
+  }
+  function canLeaveCurrentView(message) {
+    if (!state.dirty) return true;
+    if (!window.confirm(message)) return false;
+    state.dirty = false;
+    return true;
+  }
+  function loadWorkspacesFromStorage() {
+    let raw = null;
+    try { raw = localStorage.getItem(WORKSPACES_KEY); } catch (err) {
+      log(`localStorage tidak dapat dibaca: ${err.message || err}`, 'warn');
+      return;
+    }
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return;
+      const list = [];
+      const seen = new Set();
+      for (const entry of parsed) {
+        const ws = normalizeImportedWorkspace(entry);
+        if (!ws) continue;
+        let id = ws.id;
+        while (seen.has(id)) id = genId();
+        ws.id = id;
+        seen.add(id);
+        list.push(ws);
+      }
+      state.workspaces = list;
+    } catch (err) {
+      log(`Data workspace di localStorage rusak: ${err.message || err}`, 'error');
+      return;
+    }
+    let savedActive = '';
+    try { savedActive = localStorage.getItem(ACTIVE_KEY) || ''; } catch { /* diabaikan */ }
+    if (state.workspaces.some((w) => w.id === savedActive)) state.activeId = savedActive;
+  }
+
+  /* ---------- Image inputs & previews ---------- */
+  function safeImageSrc(path) {
+    const raw = String(path ?? '').trim();
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return safeHttpUrl(raw);
+    if (!state.cms) return '';
+    return safeHttpUrl(state.cms.resolveAssetUrl(raw));
+  }
+  function renderImagePreviewHtml(path) {
+    const src = safeImageSrc(path);
+    if (!src) return `<div class="flex h-full w-full flex-col items-center justify-center gap-1.5 text-slate-400">${icon('image', 'h-6 w-6')}<span class="px-2 text-center text-[11px] font-medium">Belum ada gambar</span></div>`;
+    return `<img src="${escapeHtml(src)}" alt="Preview gambar" class="h-full w-full object-cover" data-img-el>`;
+  }
+  function wireImageFallback(container) {
+    const scope = container && container.querySelectorAll ? container : document;
+    scope.querySelectorAll('[data-img-el]').forEach((img) => {
+      if (img.dataset.fallbackBound === '1') return;
+      img.dataset.fallbackBound = '1';
+      img.addEventListener('error', () => {
+        const wrap = img.closest('[data-img-preview]');
+        if (!wrap) return;
+        wrap.innerHTML = `<div class="flex h-full w-full flex-col items-center justify-center gap-1.5 px-2 text-center text-slate-400">${icon('image', 'h-6 w-6')}<span class="text-[11px] font-medium">Gambar tidak dapat dimuat</span></div>`;
+      }, { once: true });
+    });
+  }
+  function updateImagePreview(wrapper, path) {
+    const preview = wrapper.querySelector('[data-img-preview]');
+    if (!preview) return;
+    preview.innerHTML = renderImagePreviewHtml(path);
+    wireImageFallback(preview);
+  }
+  function clearImageField(wrapper) {
+    if (!wrapper) return;
+    const hidden = wrapper.querySelector('input[type="hidden"][data-field]');
+    const hadValue = hidden && hidden.value;
+    if (hidden) hidden.value = '';
+    updateImagePreview(wrapper, '');
+    if (hadValue && wrapper.closest('[data-editor="single"]')) markDirty();
+  }
+  async function handleImageSelect(fileInput) {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    fileInput.value = '';
+    const wrapper = fileInput.closest('[data-image-field]');
+    if (!wrapper) return;
+    if (!state.cms) {
+      toast('Belum terhubung', 'Pilih workspace yang sudah terhubung sebelum mengunggah gambar.', 'warning');
+      return;
+    }
+    if (!file.type.startsWith('image/')) {
+      toast('File tidak didukung', 'Pilih file gambar (PNG, JPG, WebP, atau GIF).', 'warning');
+      log(`Upload dibatalkan: ${file.name} bukan file gambar.`, 'warn');
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      const msg = `Ukuran gambar ${formatBytes(file.size)} melebihi batas 5 MB.`;
+      toast('Gambar terlalu besar', msg, 'warning');
+      log(`Upload dibatalkan: ${msg}`, 'warn');
+      return;
+    }
+    const pickBtn = wrapper.querySelector('[data-img-pick]');
+    const clearBtn = wrapper.querySelector('[data-img-clear]');
+    setButtonBusy(pickBtn, true, 'Mengunggah...');
+    if (clearBtn) clearBtn.disabled = true;
+    try {
+      log(`Mengunggah gambar ${file.name} (${formatBytes(file.size)})...`, 'step');
+      const path = await state.cms.uploadMedia(file);
+      const hidden = wrapper.querySelector('input[type="hidden"][data-field]');
+      if (hidden) hidden.value = path;
+      updateImagePreview(wrapper, path);
+      if (fileInput.closest('[data-editor="single"]')) markDirty();
+      log(`Gambar diunggah: ${path}`, 'success');
+      toast('Gambar diunggah', path, 'success', 3200);
+    } catch (err) {
+      const msg = describeError(err);
+      log(`Upload gambar gagal: ${msg}`, 'error');
+      toast('Gagal mengunggah gambar', msg, 'error', 6000);
+    } finally {
+      setButtonBusy(pickBtn, false);
+      if (clearBtn) clearBtn.disabled = false;
+    }
+  }
+
+  /* ---------- Dynamic field rendering ---------- */
+  function renderFieldHtml(field, value, { editor = 'single', span = false } = {}) {
+    const key = escapeHtml(field.key);
+    const label = escapeHtml(field.label || field.key);
+    const id = `field-${editor}-${String(field.key).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+    const isWide = span && (field.type === 'textarea' || field.type === 'image');
+    const wrapClass = `field-group${isWide ? ' sm:col-span-2' : ''}`;
+    if (field.type === 'image') {
+      const path = value == null ? '' : String(value);
+      return `<div class="${wrapClass}" data-image-field="${key}">
+        <span class="label">${label}</span>
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
+          <div class="image-preview" data-img-preview>${renderImagePreviewHtml(path)}</div>
+          <div class="min-w-0 flex-1 space-y-2">
+            <input type="hidden" data-field="${key}" value="${escapeHtml(path)}">
+            <input type="file" accept="image/*" class="hidden" data-img-file="${key}">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn btn-secondary btn-sm" data-img-pick>${icon('upload', 'h-3.5 w-3.5')}<span>Unggah Gambar</span></button>
+              <button type="button" class="btn btn-ghost btn-sm" data-img-clear>${icon('trash', 'h-3.5 w-3.5')}<span>Hapus</span></button>
+            </div>
+            <p class="field-hint">PNG, JPG, WebP, atau GIF maks. 5 MB. File disimpan ke <span class="font-mono">assets/uploads/</span> di repo target.</p>
+          </div>
+        </div>
+      </div>`;
+    }
+    let str = '';
+    if (field.type === 'tags') {
+      str = Array.isArray(value) ? value.join(', ') : (value == null ? '' : String(value));
+    } else {
+      str = value == null ? '' : String(value);
+    }
+    let control = '';
+    let hint = '';
+    if (field.type === 'textarea') {
+      control = `<textarea id="${id}" class="input" rows="4" data-field="${key}" placeholder="Tulis ${label}...">${escapeHtml(str)}</textarea>`;
+    } else if (field.type === 'tags') {
+      control = `<input id="${id}" type="text" class="input" value="${escapeHtml(str)}" data-field="${key}" placeholder="Tag 1, Tag 2, Tag 3" spellcheck="false">`;
+      hint = '<p class="field-hint">Pisahkan setiap tag dengan koma.</p>';
+    } else if (field.type === 'number') {
+      control = `<input id="${id}" type="number" step="any" class="input" value="${escapeHtml(str)}" data-field="${key}" placeholder="0">`;
+    } else if (field.type === 'url') {
+      control = `<input id="${id}" type="url" class="input" value="${escapeHtml(str)}" data-field="${key}" placeholder="https://..." spellcheck="false" autocapitalize="none">`;
+    } else {
+      control = `<input id="${id}" type="text" class="input" value="${escapeHtml(str)}" data-field="${key}" placeholder="Tulis ${label}...">`;
+    }
+    return `<div class="${wrapClass}">
+      <label class="label" for="${id}">${label}</label>
+      ${control}
+      ${hint}
+    </div>`;
+  }
+  function collectFields(container, fields, base) {
+    const values = { ...(base && typeof base === 'object' ? base : {}) };
+    container.querySelectorAll('[data-field]').forEach((el) => {
+      const key = el.dataset.field;
+      const field = fields.find((f) => f.key === key);
+      if (!field) return;
+      const raw = el.value;
+      if (field.type === 'tags') {
+        values[key] = String(raw).split(',').map((s) => s.trim()).filter(Boolean);
+      } else if (field.type === 'number') {
+        const trimmed = String(raw).trim();
+        if (!trimmed) values[key] = '';
+        else {
+          const num = Number(trimmed);
+          values[key] = Number.isFinite(num) ? num : trimmed;
+        }
+      } else if (field.type === 'image') {
+        values[key] = String(raw).trim();
+      } else {
+        values[key] = raw;
+      }
+    });
+    return values;
+  }
+
+  /* ---------- Main view renderers ---------- */
+  function renderLoadingView() {
+    const root = $('view-root');
+    if (!root) return;
+    root.innerHTML = `<section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
+        <span class="text-indigo-500">${spinnerSvg('h-4 w-4')}</span>
+        <span>${state.connecting ? 'Menghubungkan ke repositori...' : 'Memuat data...'}</span>
+      </div>
+      <div class="skeleton mt-4 h-3 w-28 rounded-full"></div>
+      <div class="skeleton mt-3 h-7 w-64 max-w-full rounded-lg"></div>
+      <div class="skeleton mt-2 h-3 w-40 rounded-full"></div>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        ${Array.from({ length: 4 }).map(() => `<div class="rounded-2xl border border-slate-100 p-4"><div class="skeleton h-3 w-24 rounded-full"></div><div class="skeleton mt-3 h-10 w-full rounded-xl"></div></div>`).join('')}
+      </div>
+    </section>`;
+  }
+  function renderEmptyView() {
+    const root = $('view-root');
+    if (!root) return;
+    root.innerHTML = `<section class="mx-auto max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
+      <span class="brand-mark mx-auto !h-14 !w-14 !rounded-2xl">${icon('layers', 'h-7 w-7')}</span>
+      <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">Selamat datang di GitCMS</h1>
+      <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500">Kelola konten banyak website portofolio statis langsung dari browser. Tambahkan workspace berisi owner, nama repo, dan Fine-Grained PAT untuk mulai.</p>
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <button type="button" class="btn btn-primary btn-lg" data-action="open-add-workspace">${icon('plus', 'h-4 w-4')}<span>Tambah Website Pertama</span></button>
+      </div>
+      <p class="mt-4 text-[11px] text-slate-400">Sudah punya backup? Gunakan tombol <span class="font-semibold text-slate-500">Import</span> di header.</p>
+    </section>`;
+  }
+  function renderErrorView() {
+    const root = $('view-root');
+    if (!root) return;
+    const ws = state.activeWorkspace;
+    root.innerHTML = `<section class="mx-auto max-w-2xl rounded-3xl border border-rose-200 bg-white p-6 text-center shadow-sm sm:p-8">
+      <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">${icon('alert', 'h-7 w-7')}</span>
+      <h1 class="mt-4 text-xl font-extrabold tracking-tight text-slate-900">Gagal Memuat Data</h1>
+      <p class="mx-auto mt-2 max-w-md break-words text-sm leading-relaxed text-slate-500">${escapeHtml(state.viewError || 'Terjadi kesalahan yang tidak diketahui.')}</p>
+      ${ws ? `<p class="mt-2 font-mono text-[11px] text-slate-400">${escapeHtml(ws.owner)}/${escapeHtml(ws.repo)} · ${escapeHtml(ws.branch || 'main')}</p>` : ''}
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <button type="button" class="btn btn-secondary" data-action="open-manage-workspace">${icon('sliders', 'h-4 w-4')}<span>Kelola Website</span></button>
+        <button type="button" class="btn btn-primary" data-action="retry-view">${icon('refresh', 'h-4 w-4')}<span>Coba Lagi</span></button>
+      </div>
+    </section>`;
+  }
+  function renderBootstrapView() {
+    const root = $('view-root');
+    if (!root) return;
+    const ws = state.activeWorkspace;
+    root.innerHTML = `<section class="mx-auto max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
+      <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">${icon('sparkles', 'h-7 w-7')}</span>
+      <h1 class="mt-4 text-xl font-extrabold tracking-tight text-slate-900">Inisialisasi Repo Baru</h1>
+      <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500">Repo <span class="font-semibold text-slate-700">${escapeHtml(ws ? `${ws.owner}/${ws.repo}` : '')}</span> belum memiliki <span class="font-mono text-[12px]">data/schema.json</span>. Inisialisasi akan membuat struktur data awal agar bisa dikelola dari panel ini.</p>
+      <div class="mx-auto mt-5 max-w-md space-y-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-left font-mono text-[11.5px] text-slate-600">
+        <p>${icon('file', 'mr-1.5 inline h-3.5 w-3.5 -translate-y-px text-slate-400')}data/schema.json</p>
+        <p>${icon('file', 'mr-1.5 inline h-3.5 w-3.5 -translate-y-px text-slate-400')}data/profile.json</p>
+        <p>${icon('file', 'mr-1.5 inline h-3.5 w-3.5 -translate-y-px text-slate-400')}data/projects.json</p>
+      </div>
+      <div class="mx-auto mt-4 max-w-md rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-left text-xs font-medium leading-relaxed text-rose-700 ${state.viewError ? '' : 'hidden'}">${escapeHtml(state.viewError || '')}</div>
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <button type="button" class="btn btn-secondary" data-action="open-manage-workspace">${icon('sliders', 'h-4 w-4')}<span>Kelola Website</span></button>
+        <button type="button" id="bootstrap-start" class="btn btn-primary btn-lg" data-action="bootstrap-start" ${state.bootstrapping ? 'disabled' : ''}>${state.bootstrapping ? spinnerSvg('h-4 w-4') : icon('sparkles', 'h-4 w-4')}<span>${state.bootstrapping ? 'Menginisialisasi...' : 'Inisialisasi Struktur Data CMS'}</span></button>
+      </div>
+    </section>`;
+  }
+  function renderView() {
+    if (!state.activeWorkspace) {
+      if (state.connecting) renderLoadingView(); else renderEmptyView();
+      return;
+    }
+    switch (state.viewStatus) {
+      case 'loading': renderLoadingView(); break;
+      case 'error': renderErrorView(); break;
+      case 'bootstrap': renderBootstrapView(); break;
+      case 'single': renderSingleView(); break;
+      case 'list': renderListView(); break;
+      case 'workflow': renderWorkflowView(); break;
+      default: renderEmptyView(); break;
+    }
+    wireImageFallback($('view-root'));
+  }
+  function retryCurrentView() {
+    if (!state.cms || !state.activeWorkspace) return;
+    if (state.schema && state.activeKey) {
+      if (state.activeKey === WORKFLOW_KEY) {
+        state.viewStatus = 'workflow';
+        renderView();
+        loadWorkflows();
+        return;
+      }
+      const col = state.schema.collections.find((c) => c.key === state.activeKey) || state.schema.collections[0];
+      if (col) {
+        state.activeKey = col.key;
+        renderNavActive();
+        loadCollection(col);
+        return;
+      }
+    }
+    connectWorkspace(state.activeId);
+  }
+
+  /* ---------- Single collection view ---------- */
+  function updateDirtyUI() {
+    const btn = $('single-save');
+    const badge = $('single-dirty-badge');
+    const note = $('single-save-note');
+    if (btn) btn.disabled = !state.dirty || state.savingSingle || state.connecting;
+    if (badge) badge.classList.toggle('hidden', !state.dirty);
+    if (note) note.textContent = state.savingSingle ? 'Menyimpan perubahan...' : (state.dirty ? 'Ada perubahan yang belum disimpan.' : 'Semua perubahan sudah tersimpan.');
+  }
+  function markDirty() {
+    if (state.viewStatus !== 'single' || !state.cms || state.savingSingle) return;
+    state.dirty = true;
+    updateDirtyUI();
+  }
+  function renderSingleView() {
+    const root = $('view-root');
+    const col = state.collection;
+    if (!root || !col) return;
+    const data = state.singleData && typeof state.singleData === 'object' ? state.singleData : {};
+    const fieldsHtml = col.fields.map((field) => renderFieldHtml(field, data[field.key], { editor: 'single', span: true })).join('');
+    root.innerHTML = `<section class="rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">Data Tunggal</p>
+          <h1 class="mt-1 flex flex-wrap items-center gap-2 text-xl font-extrabold tracking-tight text-slate-900">${escapeHtml(col.label)}<span id="single-dirty-badge" class="badge badge-amber hidden">Belum disimpan</span></h1>
+          <p class="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-slate-500">${icon('file', 'h-3.5 w-3.5')} ${escapeHtml(col.file)}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="btn btn-secondary" data-action="single-reload">${icon('refresh', 'h-4 w-4')}<span>Muat Ulang</span></button>
+          <button type="submit" form="single-form" id="single-save" class="btn btn-primary" disabled>${icon('save', 'h-4 w-4')}<span>Simpan Perubahan</span></button>
+        </div>
+      </div>
+      <form id="single-form" data-editor="single" class="px-5 py-5 sm:px-6" autocomplete="off">
+        ${fieldsHtml ? `<div class="grid gap-5 sm:grid-cols-2">${fieldsHtml}</div>` : '<p class="text-sm text-slate-500">Schema tidak memiliki field.</p>'}
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
+          <p id="single-save-note" class="text-xs text-slate-400">Semua perubahan sudah tersimpan.</p>
+          <span class="font-mono text-[10.5px] text-slate-400">Commit langsung ke branch ${escapeHtml((state.activeWorkspace && state.activeWorkspace.branch) || 'main')}</span>
+        </div>
+      </form>
+    </section>`;
+    updateDirtyUI();
+  }
+  async function saveSingle() {
+    if (state.savingSingle || !state.cms || !state.collection || state.viewStatus !== 'single') return;
+    if (!state.dirty) return;
+    const col = state.collection;
+    const form = $('single-form');
+    if (!form) return;
+    const base = state.singleData && typeof state.singleData === 'object' ? state.singleData : {};
+    const payload = collectFields(form, col.fields, base);
+    state.savingSingle = true;
+    const btn = $('single-save');
+    setButtonBusy(btn, true, 'Menyimpan...');
+    log(`Menyimpan ${col.label} ke ${col.file}...`, 'step');
+    try {
+      await state.cms.saveJSON(col.file, payload, `chore(cms): update ${col.file}`);
+      state.singleData = payload;
+      state.dirty = false;
+      log(`${col.label} tersimpan (${col.file}).`, 'success');
+      toast('Perubahan tersimpan', `${col.label} berhasil di-commit ke repo.`, 'success', 3600);
+    } catch (err) {
+      const msg = describeError(err);
+      log(`Gagal menyimpan ${col.label}: ${msg}`, 'error');
+      toast('Gagal menyimpan', msg, 'error', 6000);
+    } finally {
+      state.savingSingle = false;
+      if (btn) setButtonBusy(btn, false);
+      updateDirtyUI();
+    }
+  }
+
+  /* ---------- List collection view ---------- */
+  function getItemLabelKey(col) {
+    if (col.itemLabel && col.fields.some((f) => f.key === col.itemLabel)) return col.itemLabel;
+    const named = col.fields.find((f) => /^(title|name|judul|nama)$/i.test(f.key));
+    if (named) return named.key;
+    const textField = col.fields.find((f) => f.type === 'text' || f.type === 'textarea');
+    return textField ? textField.key : '';
+  }
+  function getItemTitle(col, item, index) {
+    const key = getItemLabelKey(col);
+    const raw = key && item && typeof item === 'object' ? item[key] : '';
+    const title = raw == null ? '' : String(raw).trim();
+    return title || `Item ${index + 1}`;
+  }
+  function renderListView() {
+    const root = $('view-root');
+    const col = state.collection;
+    if (!root || !col) return;
+    const list = Array.isArray(state.listData) ? state.listData : [];
+    const labelKey = getItemLabelKey(col);
+    const itemsHtml = list.map((rawItem, index) => {
+      const item = rawItem && typeof rawItem === 'object' ? rawItem : {};
+      const title = getItemTitle(col, item, index);
+      const imgField = col.fields.find((f) => f.type === 'image' && item[f.key]);
+      const subtitleParts = [];
+      for (const f of col.fields) {
+        if (subtitleParts.length >= 2) break;
+        if (f.key === labelKey) continue;
+        if (f.type !== 'text' && f.type !== 'number') continue;
+        const v = item[f.key];
+        if (v == null || String(v).trim() === '') continue;
+        subtitleParts.push(String(v).trim());
+      }
+      const subtitle = subtitleParts.join(' • ');
+      const tagField = col.fields.find((f) => f.type === 'tags');
+      const tagValues = tagField && Array.isArray(item[tagField.key])
+        ? item[tagField.key].map((t) => String(t)).filter(Boolean) : [];
+      const urlField = col.fields.find((f) => f.type === 'url');
+      const url = urlField ? safeHttpUrl(item[urlField.key]) : '';
+      return `<div class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-slate-300 sm:flex-row sm:items-center">
+        ${imgField ? `<div class="h-16 w-full shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 sm:w-24">${renderImagePreviewHtml(item[imgField.key])}</div>` : ''}
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[11px] font-bold text-slate-500">${index + 1}</span>
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-sm font-bold text-slate-900">${escapeHtml(title)}</p>
+          ${subtitle ? `<p class="mt-0.5 truncate text-[11.5px] text-slate-500">${escapeHtml(subtitle)}</p>` : ''}
+          ${tagValues.length ? `<div class="mt-1.5 flex flex-wrap gap-1">${tagValues.slice(0, 6).map((t) => `<span class="badge badge-slate">${escapeHtml(t)}</span>`).join('')}${tagValues.length > 6 ? `<span class="badge badge-slate">+${tagValues.length - 6}</span>` : ''}</div>` : ''}
+        </div>
+        <div class="flex shrink-0 flex-wrap items-center gap-1">
+          ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="icon-btn" title="Buka link" aria-label="Buka link">${icon('external', 'h-4 w-4')}</a>` : ''}
+          <button type="button" class="icon-btn" data-action="list-up" data-index="${index}" title="Naikkan urutan" aria-label="Naikkan urutan ${escapeHtml(title)}" ${index === 0 ? 'disabled' : ''}>${icon('arrow-up', 'h-4 w-4')}</button>
+          <button type="button" class="icon-btn" data-action="list-down" data-index="${index}" title="Turunkan urutan" aria-label="Turunkan urutan ${escapeHtml(title)}" ${index === list.length - 1 ? 'disabled' : ''}>${icon('arrow-down', 'h-4 w-4')}</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="list-edit" data-index="${index}">${icon('edit', 'h-3.5 w-3.5')}<span>Edit</span></button>
+          <button type="button" class="icon-btn text-rose-500 hover:bg-rose-50 hover:text-rose-600" data-action="list-delete" data-index="${index}" title="Hapus item" aria-label="Hapus ${escapeHtml(title)}">${icon('trash', 'h-4 w-4')}</button>
+        </div>
+      </div>`;
+    }).join('');
+    root.innerHTML = `<section class="rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">Koleksi Daftar</p>
+          <h1 class="mt-1 flex flex-wrap items-center gap-2 text-xl font-extrabold tracking-tight text-slate-900">${escapeHtml(col.label)}<span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500">${list.length} item</span></h1>
+          <p class="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-slate-500">${icon('file', 'h-3.5 w-3.5')} ${escapeHtml(col.file)}</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-action="list-add">${icon('plus', 'h-4 w-4')}<span>Tambah Item</span></button>
+      </div>
+      <div class="px-5 py-5 sm:px-6">
+        ${list.length ? `<div class="space-y-3">${itemsHtml}</div>` : `<div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-5 py-10 text-center">
+          <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm">${icon('layers', 'h-5 w-5')}</span>
+          <p class="mt-3 text-sm font-bold text-slate-700">Belum ada item</p>
+          <p class="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-500">Tambahkan item pertama untuk mulai mengisi ${escapeHtml(col.label)}. Data akan di-commit ke ${escapeHtml(col.file)}.</p>
+          <button type="button" class="btn btn-primary mt-4" data-action="list-add">${icon('plus', 'h-4 w-4')}<span>Tambah Item Pertama</span></button>
+        </div>`}
+      </div>
+    </section>`;
+  }
+
+  /* ---------- Item dialog (add / edit) ---------- */
+  function renderItemDialog() {
+    const dialog = $('item-dialog');
+    const col = state.collection;
+    const session = state.itemDialogSession;
+    if (!dialog || !col || !session) return;
+    const isEdit = session.mode === 'edit';
+    const base = isEdit && state.listData[session.index] && typeof state.listData[session.index] === 'object' ? state.listData[session.index] : {};
+    const fieldsHtml = col.fields.map((field) => renderFieldHtml(field, base[field.key], { editor: 'item', span: false })).join('');
+    dialog.innerHTML = `<div class="dialog-shell">
+      <div class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600">${isEdit ? 'Edit Item' : 'Item Baru'}</p>
+          <h2 class="mt-1 truncate text-lg font-extrabold tracking-tight text-slate-900">${escapeHtml(col.label)}</h2>
+          <p class="mt-0.5 font-mono text-[11px] text-slate-500">${escapeHtml(col.file)}</p>
+        </div>
+        <button type="button" id="item-close" class="icon-btn" aria-label="Tutup">${icon('x', 'h-5 w-5')}</button>
+      </div>
+      <form id="item-form" data-editor="item" class="flex min-h-0 flex-1 flex-col" autocomplete="off">
+        <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">${fieldsHtml || '<p class="text-sm text-slate-500">Schema tidak memiliki field.</p>'}</div>
+        <div class="shrink-0 border-t border-slate-200 bg-slate-50/70 px-5 py-4 sm:px-6">
+          <div id="item-form-error" class="mb-3 hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-rose-700"></div>
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" id="item-cancel" class="btn btn-ghost">Batal</button>
+            <button type="submit" id="item-submit" class="btn btn-primary">${icon('save', 'h-4 w-4')}<span>Simpan Item</span></button>
+          </div>
+        </div>
+      </form>
+    </div>`;
+    $('item-close')?.addEventListener('click', () => closeItemDialog());
+    $('item-cancel')?.addEventListener('click', () => closeItemDialog());
+    $('item-form')?.addEventListener('submit', handleItemSubmit);
+    wireImageFallback(dialog);
+  }
+  function openItemDialog(index = null) {
+    const col = state.collection;
+    if (!col || col.type !== 'list') return;
+    if (state.savingSingle || state.bootstrapping) {
+      toast('Tunggu sebentar', 'Selesaikan proses yang sedang berjalan.', 'warning');
+      return;
+    }
+    const list = Array.isArray(state.listData) ? state.listData : [];
+    const isEdit = Number.isInteger(index) && index >= 0 && index < list.length;
+    state.itemDialogSession = { mode: isEdit ? 'edit' : 'add', index: isEdit ? index : -1 };
+    renderItemDialog();
+    const dialog = $('item-dialog');
+    if (dialog && !dialog.open) dialog.showModal();
+    setTimeout(() => {
+      const first = dialog ? dialog.querySelector('input:not([type="hidden"]):not([type="file"]), textarea') : null;
+      if (first) first.focus();
+    }, 40);
+  }
+  function closeItemDialog(force = false) {
+    if (state.savingSingle && !force) return;
+    const dialog = $('item-dialog');
+    if (dialog) {
+      if (dialog.open) dialog.close();
+      dialog.innerHTML = '';
+    }
+    state.itemDialogSession = null;
+  }
+  async function handleItemSubmit(e) {
+    e.preventDefault();
+    if (state.savingSingle || !state.cms || !state.collection) return;
+    const session = state.itemDialogSession;
+    if (!session) return;
+    const col = state.collection;
+    const form = $('item-form');
+    if (!form) return;
+    const baseItem = session.mode === 'edit' && state.listData[session.index] && typeof state.listData[session.index] === 'object' ? state.listData[session.index] : {};
+    const payload = collectFields(form, col.fields, baseItem);
+    const next = Array.isArray(state.listData) ? state.listData.slice() : [];
+    if (session.mode === 'edit') next[session.index] = payload; else next.push(payload);
+    const editing = session.mode === 'edit';
+    state.savingSingle = true;
+    const submitBtn = $('item-submit');
+    setButtonBusy(submitBtn, true, 'Menyimpan...');
+    log(`${editing ? 'Memperbarui' : 'Menambah'} item ${col.label}...`, 'step');
+    try {
+      await state.cms.saveJSON(col.file, next, `chore(cms): ${editing ? 'update' : 'add'} item in ${col.file}`);
+      state.listData = next;
+      state.dirty = false;
+      state.savingSingle = false;
+      closeItemDialog(true);
+      renderView();
+      log(`Item ${col.label} tersimpan ke ${col.file}.`, 'success');
+      toast('Item tersimpan', `${col.label} berhasil di-commit ke repo.`, 'success', 3400);
+    } catch (err) {
+      state.savingSingle = false;
+      setButtonBusy(submitBtn, false);
+      const msg = describeError(err);
+      const box = $('item-form-error');
+      if (box) { box.textContent = msg; box.classList.remove('hidden'); }
+      log(`Gagal menyimpan item: ${msg}`, 'error');
+      toast('Gagal menyimpan item', msg, 'error', 6000);
+    }
+  }
+  async function deleteListItem(index) {
+    if (state.savingSingle || !state.cms || !state.collection) return;
+    const col = state.collection;
+    const list = Array.isArray(state.listData) ? state.listData : [];
+    const item = list[index];
+    if (item === undefined) return;
+    const title = getItemTitle(col, item, index);
+    if (!window.confirm(`Hapus "${title}" dari ${col.label}?\n\nPerubahan akan langsung di-commit ke ${col.file}.`)) return;
+    const next = list.filter((_, i) => i !== index);
+    state.savingSingle = true;
+    log(`Menghapus item "${title}" dari ${col.label}...`, 'step');
+    try {
+      await state.cms.saveJSON(col.file, next, `chore(cms): delete item from ${col.file}`);
+      state.listData = next;
+      state.dirty = false;
+      renderView();
+      log(`Item "${title}" dihapus dari ${col.label}.`, 'success');
+      toast('Item dihapus', `${title} telah dihapus dari ${col.label}.`, 'success', 3400);
+    } catch (err) {
+      const msg = describeError(err);
+      log(`Gagal menghapus item: ${msg}`, 'error');
+      toast('Gagal menghapus item', msg, 'error', 6000);
+    } finally {
+      state.savingSingle = false;
+    }
+  }
+  async function moveItem(index, delta) {
+    if (state.savingSingle || !state.cms || !state.collection) return;
+    const col = state.collection;
+    const list = Array.isArray(state.listData) ? state.listData : [];
+    const target = index + delta;
+    if (index < 0 || index >= list.length || target < 0 || target >= list.length) return;
+    const next = list.slice();
+    [next[index], next[target]] = [next[target], next[index]];
+    state.savingSingle = true;
+    log(`Memperbarui urutan ${col.label}...`, 'step');
+    try {
+      await state.cms.saveJSON(col.file, next, `chore(cms): reorder ${col.file}`);
+      state.listData = next;
+      state.dirty = false;
+      renderView();
+      log(`Urutan ${col.label} diperbarui.`, 'success');
+      toast('Urutan diperbarui', `${col.label} berhasil diurutkan ulang.`, 'success', 2800);
+    } catch (err) {
+      const msg = describeError(err);
+      log(`Gagal mengubah urutan: ${msg}`, 'error');
+      toast('Gagal mengubah urutan', msg, 'error', 6000);
+    } finally {
+      state.savingSingle = false;
+    }
+  }
+
+  /* ---------- Workflow panel ---------- */
+  function renderWorkflowView() {
+    const root = $('view-root');
+    if (!root) return;
+    const ws = state.activeWorkspace;
+    let content = '';
+    if (state.workflowsLoading) {
+      content = `<div class="space-y-3">${[0, 1, 2].map(() => '<div class="skeleton h-[74px] rounded-2xl"></div>').join('')}</div>`;
+    } else if (state.workflowError) {
+      content = `<div class="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-center">
+        <p class="text-sm font-semibold text-rose-700">Daftar workflow tidak dapat dimuat.</p>
+        <p class="mx-auto mt-1 max-w-sm break-words text-xs leading-relaxed text-rose-600">${escapeHtml(state.workflowError)}</p>
+        <button type="button" class="btn btn-secondary mt-3" data-action="workflow-refresh">${icon('refresh', 'h-4 w-4')}<span>Coba Lagi</span></button>
+      </div>`;
+    } else if (!state.workflows.length) {
+      content = `<div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-5 py-10 text-center">
+        <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm">${icon('zap', 'h-5 w-5')}</span>
+        <p class="mt-3 text-sm font-bold text-slate-700">Belum ada workflow</p>
+        <p class="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">Pastikan repo target memiliki file <span class="font-mono">.github/workflows/*.yml</span> dengan trigger <span class="font-mono">workflow_dispatch</span>.</p>
+        <button type="button" class="btn btn-secondary mt-4" data-action="workflow-refresh">${icon('refresh', 'h-4 w-4')}<span>Muat Ulang</span></button>
+      </div>`;
+    } else {
+      const selected = state.workflows.find((w) => String(w.id) === String(state.workflowId)) || state.workflows[0];
+      const cards = state.workflows.map((wf) => {
+        const active = String(wf.id) === String(state.workflowId);
+        const st = String(wf.state || '').toLowerCase();
+        const badgeClass = st === 'active' ? 'badge badge-green' : 'badge badge-slate';
+        return `<button type="button" class="workflow-card ${active ? 'is-active' : ''}" data-action="workflow-select" data-id="${escapeHtml(wf.id)}">
+          <span class="workflow-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">${icon('zap', 'h-5 w-5')}</span>
+          <span class="min-w-0 flex-1 text-left">
+            <span class="block truncate text-sm font-bold text-slate-900">${escapeHtml(wf.name || 'Workflow')}</span>
+            <span class="mt-0.5 block truncate font-mono text-[10.5px] text-slate-500">${escapeHtml(wf.path || '')}</span>
+          </span>
+          <span class="${badgeClass}">${escapeHtml(st === 'active' ? 'Active' : (wf.state || 'unknown'))}</span>
+        </button>`;
+      }).join('');
+      content = `<div class="grid gap-5 lg:grid-cols-2">
+        <div class="space-y-2.5">${cards}</div>
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+          <h3 class="text-sm font-extrabold tracking-tight text-slate-900">Trigger Manual</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-500">Workflow terpilih: <span class="font-semibold text-slate-700">${escapeHtml(selected ? (selected.name || 'Workflow') : '-')}</span></p>
+          <label class="label mt-4" for="workflow-inputs">Inputs (JSON, opsional)</label>
+          <textarea id="workflow-inputs" class="input font-mono text-xs" rows="6" spellcheck="false" placeholder='{"key": "value"}' ${selected ? '' : 'disabled'}>${escapeHtml(state.workflowInputsText)}</textarea>
+          <p class="field-hint">Isi objek JSON sesuai input <span class="font-mono">workflow_dispatch</span>. Kosongkan jika tidak ada input.</p>
+          <button type="button" id="workflow-trigger" class="btn btn-primary mt-4 w-full" data-action="workflow-trigger" ${selected ? '' : 'disabled'}>${icon('play', 'h-4 w-4')}<span>Trigger Build / Deploy</span></button>
+        </div>
+      </div>`;
+    }
+    root.innerHTML = `<section class="rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">Otomasi</p>
+          <h1 class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">Deploy &amp; Workflow</h1>
+          <p class="mt-1 text-xs leading-relaxed text-slate-500">Repo <span class="font-mono text-[11px]">${escapeHtml(ws ? `${ws.owner}/${ws.repo}` : '')}</span> · branch <span class="font-mono text-[11px]">${escapeHtml((ws && ws.branch) || 'main')}</span></p>
+        </div>
+        <button type="button" class="btn btn-secondary" data-action="workflow-refresh" ${state.workflowsLoading ? 'disabled' : ''}>${icon('refresh', 'h-4 w-4')}<span>Muat Ulang</span></button>
+      </div>
+      <div class="px-5 py-5 sm:px-6">${content}</div>
+    </section>`;
+  }
+  async function loadWorkflows() {
+    if (!state.cms || !state.activeWorkspace) return;
+    const seq = ++state.workflowSeq;
+    state.workflowsLoading = true;
+    state.workflowError = null;
+    if (state.activeKey === WORKFLOW_KEY) renderView();
+    log('Memuat daftar workflow GitHub Actions...', 'step');
+    try {
+      const list = await state.cms.getWorkflows();
+      if (seq !== state.workflowSeq || state.activeKey !== WORKFLOW_KEY) return;
+      state.workflows = Array.isArray(list) ? list : [];
+      if (!state.workflows.some((w) => String(w.id) === String(state.workflowId))) {
+        state.workflowId = state.workflows[0] ? String(state.workflows[0].id) : '';
+        state.workflowInputsText = '';
+      }
+      state.workflowsLoading = false;
+      renderView();
+      log(`Daftar workflow dimuat: ${state.workflows.length} workflow.`, 'success');
+    } catch (err) {
+      if (seq !== state.workflowSeq || state.activeKey !== WORKFLOW_KEY) return;
+      state.workflows = [];
+      state.workflowsLoading = false;
+      state.workflowError = describeError(err);
+      renderView();
+      log(`Gagal memuat workflow: ${state.workflowError}`, 'error');
+    }
+  }
+  async function triggerSelectedWorkflow() {
+    if (!state.cms || !state.workflowId || state.triggeringWorkflow) return;
+    const textarea = $('workflow-inputs');
+    if (textarea) state.workflowInputsText = textarea.value;
+    let inputs = {};
+    const raw = state.workflowInputsText.trim();
+    if (raw) {
+      let parsed;
+      try { parsed = JSON.parse(raw); } catch { parsed = null; }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        const msg = 'Inputs harus berupa objek JSON yang valid, misalnya {"key": "value"}.';
+        toast('Inputs tidak valid', msg, 'warning');
+        log(`Trigger dibatalkan: ${msg}`, 'warn');
+        return;
+      }
+      inputs = parsed;
+    }
+    const wf = state.workflows.find((w) => String(w.id) === String(state.workflowId));
+    const name = wf ? (wf.name || 'Workflow') : 'Workflow';
+    state.triggeringWorkflow = true;
+    const btn = $('workflow-trigger');
+    setButtonBusy(btn, true, 'Memicu...');
+    log(`Memicu workflow ${name}...`, 'step');
+    try {
+      await state.cms.triggerWorkflow(String(state.workflowId), inputs);
+      log(`Workflow ${name} berhasil dipicu di branch ${(state.activeWorkspace && state.activeWorkspace.branch) || 'main'}.`, 'success');
+      toast('Workflow dipicu', 'Proses build/deploy berjalan di GitHub Actions.', 'success', 4000);
+    } catch (err) {
+      const msg = describeError(err);
+      log(`Gagal memicu workflow: ${msg}`, 'error');
+      toast('Gagal memicu workflow', msg, 'error', 6000);
+    } finally {
+      state.triggeringWorkflow = false;
+      if (btn) setButtonBusy(btn, false);
+    }
+  }
+
+  /* ---------- Workspace connection & collection loading ---------- */
+  function clearActiveWorkspace() {
+    state.connectSeq += 1;
+    state.viewSeq += 1;
+    state.workflowSeq += 1;
+    closeItemDialog(true);
+    state.activeId = '';
+    persistActiveId('');
+    state.activeWorkspace = null;
+    state.cms = null;
+    state.schema = null;
+    state.activeKey = null;
+    state.collection = null;
+    state.singleData = null;
+    state.listData = null;
+    state.dirty = false;
+    state.viewError = null;
+    state.connecting = false;
+    state.bootstrapping = false;
+    state.workflows = [];
+    state.workflowsLoading = false;
+    state.workflowError = null;
+    state.workflowId = '';
+    state.workflowInputsText = '';
+    state.viewStatus = 'empty';
+    updateSidebar();
+    renderHeaderControls();
+    renderNav();
+    renderView();
+  }
+  async function connectWorkspace(id) {
+    const ws = state.workspaces.find((w) => w.id === id);
+    if (!ws) { clearActiveWorkspace(); return; }
+    if (state.bootstrapping || state.savingSingle) {
+      toast('Tunggu sebentar', 'Selesaikan proses yang sedang berjalan.', 'warning');
+      renderHeaderControls();
+      return;
+    }
+    const seq = ++state.connectSeq;
+    state.viewSeq += 1;
+    state.workflowSeq += 1;
+    closeItemDialog(true);
+    state.activeId = id;
+    persistActiveId(id);
+    state.activeWorkspace = ws;
+    if (!state.cms) state.cms = new GitCMS(ws);
+    else state.cms.setWorkspace(ws);
+    state.schema = null;
+    state.activeKey = null;
+    state.collection = null;
+    state.singleData = null;
+    state.listData = null;
+    state.dirty = false;
+    state.viewError = null;
+    state.connecting = true;
+    state.viewStatus = 'loading';
+    state.bootstrapping = false;
+    state.workflows = [];
+    state.workflowsLoading = false;
+    state.workflowError = null;
+    state.workflowId = '';
+    state.workflowInputsText = '';
+    state.triggeringWorkflow = false;
+    updateSidebar();
+    renderHeaderControls();
+    renderNav();
+    renderView();
+    log(`Menghubungkan ke ${ws.owner}/${ws.repo} (branch ${ws.branch || 'main'})...`, 'step');
+    try {
+      const repoInfo = await state.cms.verifyConnection();
+      if (seq !== state.connectSeq) return;
+      log(`Terhubung ke ${repoInfo.full_name || `${ws.owner}/${ws.repo}`}.`, 'success');
+      const rawSchema = await state.cms.getJSON('data/schema.json');
+      if (seq !== state.connectSeq) return;
+      if (!rawSchema || !Array.isArray(rawSchema.collections) || rawSchema.collections.length === 0) {
+        state.schema = null;
+        state.viewStatus = 'bootstrap';
+        state.viewError = null;
+        log('data/schema.json tidak ditemukan. Repo perlu diinisialisasi.', 'warn');
+      } else {
+        state.schema = normalizeSchema(rawSchema);
+        state.viewStatus = 'idle';
+        log(`Schema dimuat: ${state.schema.collections.length} koleksi.`, 'info');
+      }
+    } catch (err) {
+      if (seq !== state.connectSeq) return;
+      state.viewStatus = 'error';
+      state.viewError = describeError(err);
+      log(`Koneksi gagal: ${state.viewError}`, 'error');
+      toast('Gagal terhubung', state.viewError, 'error', 6500);
+    } finally {
+      if (seq === state.connectSeq) {
+        state.connecting = false;
+        updateSidebar();
+        renderHeaderControls();
+        renderNav();
+        if (state.viewStatus === 'bootstrap' || state.viewStatus === 'error') {
+          renderView();
+        } else if (state.schema && state.schema.collections.length) {
+          const first = state.schema.collections[0];
+          await openKey(first.key, { force: true });
+        } else {
+          renderView();
+        }
+      }
+    }
+  }
+  async function openKey(key, { force = false } = {}) {
+    if (!state.cms || !state.schema) return;
+    if (!force && key === state.activeKey) return;
+    if (!force && (state.savingSingle || state.bootstrapping)) {
+      toast('Tunggu sebentar', 'Selesaikan proses yang sedang berjalan.', 'warning');
+      return;
+    }
+    if (!force && !canLeaveCurrentView('Perubahan yang belum disimpan akan dibuang. Lanjutkan?')) return;
+    state.activeKey = key;
+    state.dirty = false;
+    renderNavActive();
+    if (key === WORKFLOW_KEY) {
+      state.viewStatus = 'workflow';
+      renderView();
+      await loadWorkflows();
+      return;
+    }
+    const col = state.schema.collections.find((c) => c.key === key);
+    if (!col) {
+      state.viewStatus = 'error';
+      state.viewError = 'Koleksi tidak ditemukan di data/schema.json.';
+      renderView();
+      return;
+    }
+    await loadCollection(col);
+  }
+  async function loadCollection(col) {
+    if (!state.cms) return;
+    state.collection = col;
+    state.viewStatus = 'loading';
+    state.viewError = null;
+    state.dirty = false;
+    const seq = ++state.viewSeq;
+    renderView();
+    try {
+      const data = await state.cms.getJSON(col.file);
+      if (seq !== state.viewSeq) return;
+      if (col.type === 'single') {
+        state.singleData = (data && typeof data === 'object' && !Array.isArray(data)) ? { ...data } : {};
+        state.viewStatus = 'single';
+      } else {
+        state.listData = Array.isArray(data) ? data.map((it) => (it && typeof it === 'object' ? { ...it } : it)) : [];
+        state.viewStatus = 'list';
+      }
+      renderView();
+      log(`${col.label} dimuat${data == null ? ' (file belum ada, akan dibuat saat simpan)' : ''}.`, data == null ? 'warn' : 'success');
+    } catch (err) {
+      if (seq !== state.viewSeq) return;
+      state.viewStatus = 'error';
+      state.viewError = describeError(err);
+      renderView();
+      log(`Gagal memuat ${col.label}: ${state.viewError}`, 'error');
+    }
+  }
+
+  /* ---------- Repo bootstrap ---------- */
+  async function runBootstrap() {
+    if (state.bootstrapping || !state.cms || !state.activeWorkspace) return;
+    state.bootstrapping = true;
+    state.viewError = null;
+    const btn = $('bootstrap-start');
+    setButtonBusy(btn, true, 'Menginisialisasi...');
+    log('Inisialisasi struktur CMS dimulai...', 'step');
+    try {
+      await state.cms.saveJSON('data/schema.json', DEFAULT_SCHEMA, 'chore(cms): init data/schema.json');
+      log('data/schema.json dibuat.', 'success');
+      await state.cms.saveJSON('data/profile.json', DEFAULT_PROFILE, 'chore(cms): init data/profile.json');
+      log('data/profile.json dibuat.', 'success');
+      await state.cms.saveJSON('data/projects.json', DEFAULT_PROJECTS, 'chore(cms): init data/projects.json');
+      log('data/projects.json dibuat.', 'success');
+      state.bootstrapping = false;
+      state.schema = normalizeSchema(DEFAULT_SCHEMA);
+      state.viewStatus = 'idle';
+      renderNav();
+      updateSidebar();
+      log(`Struktur data CMS siap: ${state.schema.collections.length} koleksi.`, 'success');
+      toast('Inisialisasi selesai', 'Schema dan data awal berhasil dibuat di repo target.', 'success', 4200);
+      const first = state.schema.collections[0];
+      if (first) await openKey(first.key, { force: true });
+      else renderView();
+    } catch (err) {
+      state.bootstrapping = false;
+      const msg = describeError(err);
+      state.viewError = msg;
+      log(`Inisialisasi gagal: ${msg}`, 'error');
+      toast('Inisialisasi gagal', msg, 'error', 6500);
+      if (state.viewStatus === 'bootstrap') renderView();
+    }
+  }
+
+  /* ---------- View actions ---------- */
+  async function handleViewClick(e) {
+    const t = e.target instanceof Element ? e.target : null;
+    if (!t) return;
+    const actionEl = t.closest('[data-action]');
+    if (!actionEl || actionEl.disabled) return;
+    switch (actionEl.dataset.action) {
+      case 'open-add-workspace': openWorkspaceModal(); break;
+      case 'open-manage-workspace': openWorkspaceModal({ editingId: state.activeId || null }); break;
+      case 'retry-view': retryCurrentView(); break;
+      case 'bootstrap-start': runBootstrap(); break;
+      case 'single-reload':
+        if (!state.collection) break;
+        if (!canLeaveCurrentView('Muat ulang akan membuang perubahan yang belum disimpan. Lanjutkan?')) break;
+        loadCollection(state.collection);
+        break;
+      case 'list-add': openItemDialog(null); break;
+      case 'list-edit': openItemDialog(Number(actionEl.dataset.index)); break;
+      case 'list-delete': deleteListItem(Number(actionEl.dataset.index)); break;
+      case 'list-up': moveItem(Number(actionEl.dataset.index), -1); break;
+      case 'list-down': moveItem(Number(actionEl.dataset.index), 1); break;
+      case 'workflow-refresh':
+        if (!state.workflowsLoading) loadWorkflows();
+        break;
+      case 'workflow-select':
+        if (state.workflowsLoading || state.triggeringWorkflow) break;
+        if (!state.workflowId || state.workflowId !== actionEl.dataset.id) {
+          const ta = $('workflow-inputs');
+          if (ta) state.workflowInputsText = ta.value;
+          state.workflowId = actionEl.dataset.id || '';
+          renderView();
+        }
+        break;
+      case 'workflow-trigger': triggerSelectedWorkflow(); break;
+      default: break;
+    }
+  }
+
+  /* ---------- Global events & init ---------- */
+  function bindGlobalEvents() {
+    const select = $('workspace-select');
+    if (select) select.addEventListener('change', handleWorkspaceSelectChange);
+    const manageBtn = $('btn-manage-workspace');
+    if (manageBtn) manageBtn.addEventListener('click', () => openWorkspaceModal({ editingId: state.activeId || null }));
+    const addBtn = $('btn-add-workspace');
+    if (addBtn) addBtn.addEventListener('click', () => openWorkspaceModal());
+    const exportBtn = $('btn-export');
+    if (exportBtn) exportBtn.addEventListener('click', exportWorkspacesBackup);
+    const importBtn = $('btn-import');
+    const importFile = $('import-file');
+    if (importBtn && importFile) importBtn.addEventListener('click', () => importFile.click());
+    if (importFile) importFile.addEventListener('change', handleImportFile);
+    const logClear = $('log-clear');
+    if (logClear) logClear.addEventListener('click', clearLog);
+
+    const wsDialog = $('workspace-dialog');
+    if (wsDialog) {
+      wsDialog.addEventListener('cancel', (e) => { if (wsModal.saving) e.preventDefault(); });
+      wsDialog.addEventListener('close', () => {
+        wsDialog.innerHTML = '';
+        if (!wsModal.saving) wsModal = { mode: 'add', editingId: null, saving: false };
+      });
+    }
+    const itemDialog = $('item-dialog');
+    if (itemDialog) {
+      itemDialog.addEventListener('cancel', (e) => { if (state.savingSingle) e.preventDefault(); });
+      itemDialog.addEventListener('close', () => {
+        if (!state.savingSingle) {
+          itemDialog.innerHTML = '';
+          state.itemDialogSession = null;
+        }
+      });
+    }
+
+    const onNavClick = (e) => {
+      const t = e.target instanceof Element ? e.target : null;
+      const btn = t ? t.closest('.nav-item[data-key]') : null;
+      if (btn) openKey(btn.dataset.key);
+    };
+    const sidebar = $('sidebar');
+    if (sidebar) sidebar.addEventListener('click', onNavClick);
+    const mobileNav = $('mobile-nav');
+    if (mobileNav) mobileNav.addEventListener('click', onNavClick);
+
+    const viewRoot = $('view-root');
+    if (viewRoot) {
+      viewRoot.addEventListener('click', handleViewClick);
+      viewRoot.addEventListener('input', (e) => {
+        const t = e.target;
+        if (!(t instanceof Element)) return;
+        if (t.id === 'workflow-inputs') { state.workflowInputsText = t.value; return; }
+        if (t.matches('[data-field]') && t.closest('[data-editor="single"]')) markDirty();
+      });
+      viewRoot.addEventListener('submit', (e) => {
+        if (e.target && e.target.id === 'single-form') {
+          e.preventDefault();
+          saveSingle();
+        }
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      const t = e.target instanceof Element ? e.target : null;
+      if (!t) return;
+      const pick = t.closest('[data-img-pick]');
+      if (pick) {
+        const wrap = pick.closest('[data-image-field]');
+        const fileInput = wrap ? wrap.querySelector('input[data-img-file]') : null;
+        if (fileInput) fileInput.click();
+        return;
+      }
+      const clearBtn = t.closest('[data-img-clear]');
+      if (clearBtn) {
+        const wrap = clearBtn.closest('[data-image-field]');
+        if (wrap) clearImageField(wrap);
+      }
+    });
+    document.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t instanceof HTMLInputElement && t.matches('input[data-img-file]')) handleImageSelect(t);
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (state.dirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+  }
+  function init() {
+    loadWorkspacesFromStorage();
+    bindGlobalEvents();
+    updateSidebar();
+    renderHeaderControls();
+    state.viewStatus = 'empty';
+    renderNav();
+    if (state.workspaces.length) {
+      const target = state.workspaces.find((w) => w.id === state.activeId) || state.workspaces[0];
+      connectWorkspace(target.id);
+    } else {
+      renderView();
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
