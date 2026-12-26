@@ -10,7 +10,7 @@
           { key: 'name', label: 'Nama Lengkap', type: 'text' },
           { key: 'role', label: 'Jabatan / Role', type: 'text' },
           { key: 'tagline', label: 'Tagline Hero', type: 'text' },
-          { key: 'about', label: 'Tentang Saya', type: 'textarea' },
+          { key: 'about', label: 'Tentang Saya', type: 'richtext' },
           { key: 'avatar', label: 'Foto Profil', type: 'image' },
           { key: 'resume', label: 'CV / Resume (PDF)', type: 'file', accept: '.pdf,application/pdf' },
           { key: 'location', label: 'Lokasi', type: 'text' },
@@ -29,7 +29,7 @@
           { key: 'title', label: 'Judul Proyek', type: 'text' },
           { key: 'category', label: 'Kategori', type: 'text' },
           { key: 'year', label: 'Tahun', type: 'text' },
-          { key: 'description', label: 'Deskripsi Singkat', type: 'textarea' },
+          { key: 'description', label: 'Deskripsi Singkat', type: 'richtext' },
           { key: 'cover_image', label: 'Gambar Cover', type: 'image' },
           { key: 'tags', label: 'Teknologi / Tags', type: 'tags' },
           { key: 'demo_url', label: 'Link Demo / Repo', type: 'url' }
@@ -65,12 +65,12 @@
 
 
 const fields = {
-  title:['Judul'], description:['Deskripsi','textarea'], image:['Gambar','image'],
+  title:['Judul'], description:['Deskripsi','richtext'], image:['Gambar','image'],
   link:['Tautan','url'], price:['Harga','number'], photos:['Galeri','gallery'],
-  category:['Kategori'], author:['Penulis'], tags:['Tag','tags'], body:['Isi','textarea'],
+  category:['Kategori'], author:['Penulis'], tags:['Tag','tags'], body:['Isi','richtext'],
   attachment:['Lampiran','file'], name:['Nama'], email:['Email'], phone:['Telepon'],
   role:['Peran'], period:['Periode'], address:['Alamat','textarea'], date:['Tanggal'],
-  question:['Pertanyaan'], answer:['Jawaban','textarea'], button:['Teks tombol']
+  question:['Pertanyaan'], answer:['Jawaban','richtext'], button:['Teks tombol']
 };
 
 function section(id,label,keys='title description image',type='list') {
