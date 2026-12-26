@@ -234,7 +234,7 @@ export class GitCMS {
   /**
    * Menyimpan objek JS sebagai file JSON ke repositori target (Create / Update otomatis)
    */
-  async saveJSON(path, jsonData, commitMessage = `chore(cms): update ${path}`) {
+  async saveJSON(path, jsonData, commitMessage = `chore(cms): update ${path}`, {createOnly = false} = {}) {
     const content = this._encodeBase64(JSON.stringify(jsonData, null, 2));
     const body = {
       message: commitMessage,
@@ -242,7 +242,7 @@ export class GitCMS {
       branch: this.branch
     };
 
-    if (this.shaCache.has(path)) {
+    if (!createOnly && this.shaCache.has(path)) {
       body.sha = this.shaCache.get(path);
     }
 
@@ -386,3 +386,5 @@ export class GitCMS {
     return true;
   }
 }
+
+export { GitCMS as Gitara };
