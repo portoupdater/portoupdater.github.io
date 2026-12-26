@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alur kerja Gitara Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#131416;color:#f6f6f2;font:20px/1.38 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:44px 52px 40px}
+header,aside,nav,.file{display:flex;align-items:center;gap:12px}
+header{font-weight:700;font-size:23px}
+header span{font-weight:400;color:#c9cbd0}
+h1{font-size:42px;line-height:1.1;letter-spacing:-1.7px;margin:22px 0 32px}
+ol{list-style:none;padding:0;margin:0;display:grid;gap:26px}
+li{position:relative;display:grid;grid-template-columns:46px 1fr 39%;align-items:center;gap:22px}
+li:before{content:attr(data-step);display:grid;place-items:center;border-radius:50%;height:46px;background:#302b20;border:1px solid #ffda60;color:#ffda60;font:bold 20px monospace}
+li:not(:last-child):after{content:"";position:absolute;left:16px;width:14px;top:calc(50% + 30px);height:calc(100% - 35px);background:#ffda60;clip-path:polygon(43% 0,57% 0,57% calc(100% - 11px),100% calc(100% - 16px),50% 100%,0 calc(100% - 16px),43% calc(100% - 11px))}
+h2{margin:0 0 5px;font-size:24px;letter-spacing:-.7px}
+p{margin:0;color:#bdc2c9;font-size:19px}
+figure{margin:0;background:#1e2024;border:1px solid #3a3d43;border-radius:13px;padding:18px 22px;font-size:18px;min-height:116px;display:grid;align-content:center;gap:10px}
+.file,code{font:17px/1.4 monospace}
+.file:before{content:"";width:13px;height:17px;border:2px solid #ffda60;border-radius:3px}
+small{font-size:16px;color:#b7bbc2}
+b{color:#ffda60}nav{justify-content:space-between}
+mark{padding:6px 13px;background:#ffda60;font-weight:700;font-size:17px;border-radius:6px}
+.box{border-radius:6px;background:#121417;border:1px solid #42454a;padding:7px 11px}
+.branch{background:#34373c;border-radius:6px;padding:4px 10px}
+.green{color:#9ce5ba}
+aside{border-top:1px solid #393c40;margin-top:28px;padding-top:20px;font-size:17px;color:#c9ccd1}
+@media(max-width:840px){main{padding:26px 5%}h1{font-size:32px}li{grid-template-columns:46px minmax(0,1fr);gap:12px;align-items:start}figure{grid-column:2;min-height:0;padding:14px;overflow-wrap:anywhere}li:not(:last-child):after{top:54px;height:calc(100% - 35px)}aside,nav{flex-wrap:wrap}p,.file,code{font-size:16px}h2{font-size:21px}aside{display:block}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffda60"/><path d="M22 10a8.5 8.5 0 1 0 2.3 6H16m6-6-5 5" fill="none" stroke="#191a18" stroke-width="3.2"/><circle cx="22" cy="10" r="2.5"/></svg><div>Gitara <span>Studio</span></div></header>
+<h1>Dari formulir ke website publik</h1>
+<ol>
+<li data-step="01"><div><h2>Hubungkan repositori</h2><p>Masukkan token GitHub di Studio. Periksa pemilik, repo, dan branch tujuan.</p></div>
+<figure><small>Website aktif</small><nav><strong>rani / portofolio</strong><code class="branch">main</code></nav></figure></li>
+<li data-step="02"><div><h2>Studio membaca skema</h2><p>Skema menentukan menu dan kolom. Studio memuat isi koleksi yang dipilih.</p></div>
+<figure><div class="file">data/schema.json</div><div class="file">data/profile.json</div></figure></li>
+<li data-step="03"><div><h2>Edit konten di browser</h2><p>Ubah teks atau pilih media. Selama masih berupa draf, repo belum berubah.</p></div>
+<figure><nav><small>Jabatan / Role</small><small><b>Belum disimpan</b></small></nav><div class="box">Desainer Produk Digital</div></figure></li>
+<li data-step="04"><div><h2>Simpan ke GitHub</h2><p>Studio mengunggah media yang dipakai, lalu menyimpan konten ke branch aktif melalui GitHub API.</p></div>
+<figure><nav><mark>Simpan</mark><b>→</b><strong>Commit</strong><code class="branch">main</code></nav><small>JSON atau Markdown dan aset terkait</small></figure></li>
+<li data-step="05"><div><h2>Terbitkan website</h2><p>Jika deploy otomatis aktif, perubahan memicu build. Situs menampilkan konten baru setelah deploy berhasil.</p></div>
+<figure><nav><strong>GitHub Pages</strong><span class="green">✓ Terbit</span></nav><div class="box">rani.github.io/portofolio/</div></figure></li>
+</ol>
+<aside><b>Satu Studio, banyak website.</b> Ganti website untuk membaca skema dan konten dari repo lain.</aside>
+</main>
+</body></html>

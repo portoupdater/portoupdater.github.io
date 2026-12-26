@@ -1,10 +1,34 @@
 # Gitara CMS
- 
-[**Buka Gitara Studio**](https://gitaracms.github.io/) · [Kode sumber](https://github.com/gitaracms/gitaracms.github.io)
 
-**Satu panel statis untuk mengelola konten JSON di banyak repositori GitHub.**
+[**Buka Gitara Studio**](https://gitaracms.github.io/) · [Panduan interaktif](https://gitaracms.github.io/panduan.html) · [Alur kerja](#alur-kerja)
 
-`Gitara Studio` adalah panel admin berbasis web (tanpa backend) yang berfungsi sebagai *One-to-Many CMS*: satu panel admin dapat mengelola banyak repositori website statis melalui GitHub REST API. Konten website tidak disimpan di database, melainkan sebagai file JSON di repositori GitHub target, sehingga setiap perubahan langsung menjadi commit dan dapat di-deploy oleh GitHub Pages.
+Kelola konten beberapa website dari satu panel. Gitara Studio membaca skema tiap repositori dan menyimpan perubahan sebagai commit di GitHub. Konten tetap berupa JSON atau Markdown di repo website.
+
+## Tampilan Gitara Studio
+
+![Editor profil Gitara Studio di desktop dengan navigasi koleksi, kolom pencarian, editor Visual dan tombol Simpan](./studio-desktop.png)
+
+Di desktop, pilih koleksi di sidebar lalu edit isinya. Status **Belum disimpan** menandai draf yang belum dikirim ke GitHub.
+
+### Di ponsel
+
+<p align="center">
+  <img src="./studio-start.png" width="32%" alt="Halaman awal dengan tombol Tambah website dan Impor backup">
+  <img src="./studio-menu.png" width="32%" alt="Menu pilihan koleksi portofolio yang terbuka dari bawah layar">
+  <img src="./studio-edit.png" width="32%" alt="Editor proyek dengan format teks dan tombol Terapkan Item">
+</p>
+
+Dari kiri ke kanan, **tambahkan website**, **pilih koleksi**, lalu **edit proyek**. Untuk daftar, tekan **Terapkan Item** agar perubahan masuk ke draf. Tekan **Simpan** pada halaman koleksi untuk membuat commit.
+
+_Screenshot diambil dari Gitara Studio dengan data contoh preset Portfolio. Menu dan kolom mengikuti skema masing-masing website._
+
+## Alur kerja
+
+[![Alur Gitara dari menghubungkan repositori, membaca skema, mengedit draf, membuat commit hingga menerbitkan website melalui GitHub Pages](./gitara-workflow.png)](https://gitaracms.github.io/gitara-workflow.html)
+
+[Diagram HTML responsif](https://gitaracms.github.io/gitara-workflow.html) · [Gambar resolusi penuh](./gitara-workflow.png)
+
+Untuk repo tanpa `data/schema.json`, Studio menawarkan inisialisasi sebelum pengeditan. Setelah konten disimpan, proses penerbitan mengikuti konfigurasi repo tujuan. Frontend website perlu membaca berkas konten tersebut.
 
 ---
 
@@ -111,32 +135,7 @@ Jalankan `npm test` untuk menguji preset, kompatibilitas ekspor `GitCMS` dan per
 
 ## Arsitektur (One-to-Many)
 
-```text
-                    +--------------------------------------+
-                    |        ADMIN CONTROL PANEL           |
-                    |        Gitara Studio        |
-                    |                                      |
-                    |  - Workspace Manager (One-to-Many)   |
-                    |  - Schema-Driven Dynamic Form UI     |
-                    |  - Media (Gambar, Galeri, PDF)       |
-                    |  - Workflow Trigger                  |
-                    +------------------+-------------------+
-                                       |
-                    GitHub REST API (HTTPS + Fine-Grained PAT)
-                                       |
-              +------------------------+------------------------+
-              v                                                 v
- +-------------------------------+             +-------------------------------+
- |      TARGET REPO (Porto A)    |             |      TARGET REPO (Porto B)    |
- |  nama.github.io               |             |  porto-baru.github.io         |
- |  ├── index.html               |             |  ├── index.html               |
- |  ├── core/git-cms.js          |             |  ├── core/git-cms.js          |
- |  ├── data/schema.json         |             |  ├── data/schema.json         |
- |  ├── data/profile.json        |             |  ├── data/profile.json        |
- |  ├── data/projects.json       |             |  └── data/...                 |
- |  └── assets/uploads/          |             |  └── assets/uploads/          |
- +-------------------------------+             +-------------------------------+
-```
+Satu instalasi Studio dapat terhubung ke banyak repositori. Saat kamu berpindah website, Studio memuat skema dan data dari repo yang dipilih. Lihat [diagram alur kerja](#alur-kerja).
 
 ### Prinsip desain
 
@@ -154,7 +153,7 @@ Jalankan `npm test` untuk menguji preset, kompatibilitas ekspor `GitCMS` dan per
 
 | Path | Peran |
 | --- | --- |
-| `index.html` | Aplikasi Admin Control Panel (single-page, Tailwind via CDN). Berisi workspace manager, form dinamis berbasis skema, editor koleksi `single`/`list`, upload media (gambar, galeri, PDF/dokumen), trigger workflow, activity log, export/import backup. |
+| `index.html` | Aplikasi Admin Control Panel (single-page, CSS lokal). Berisi workspace manager, form dinamis berbasis skema, editor koleksi `single`/`list`, upload media (gambar, galeri, PDF/dokumen), trigger workflow, activity log, export/import backup. |
 | `core/git-cms.js` | Mesin inti `GitCMS` (ES module tanpa dependensi). Dipakai admin (dengan PAT) dan dapat disalin ke repo portofolio sebagai *public reader* (tanpa PAT). |
 | `server.mjs` | Dev server statis sederhana (`node server.mjs`) untuk menjalankan panel secara lokal. |
 | `.github/workflows/deploy-pages.yml` | Workflow GitHub Actions untuk men-deploy panel ini ke GitHub Pages. |
