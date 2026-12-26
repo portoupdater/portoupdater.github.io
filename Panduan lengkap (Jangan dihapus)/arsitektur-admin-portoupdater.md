@@ -1,6 +1,6 @@
 # Arsitektur & Universal Framework `GitCMS` (One-to-Many Cross-Repo Edition)
 
-Dokumen ini adalah spesifikasi standar untuk **Admin Page (`portoupdater.github.io`)** yang bertindak sebagai *Control Panel* terpusat (**One-to-Many**) untuk mengelola banyak repositori website portofolio statis (seperti `hhhaaaannnnn.github.io` dan proyek-proyek baru di masa mendatang) melalui GitHub REST API dan Personal Access Token (PAT).
+Dokumen ini adalah spesifikasi standar untuk **Admin Page (`Gitara Studio`)** yang bertindak sebagai *Control Panel* terpusat (**One-to-Many**) untuk mengelola banyak repositori website portofolio statis (seperti `hhhaaaannnnn.github.io` dan proyek-proyek baru di masa mendatang) melalui GitHub REST API dan Personal Access Token (PAT).
 
 ---
 
@@ -9,7 +9,7 @@ Dokumen ini adalah spesifikasi standar untuk **Admin Page (`portoupdater.github.
 ```text
 +-------------------------------------------------------------------+
 |               ADMIN CONTROL PANEL (One)                           |
-|               [ portoupdater.github.io ]                          |
+|               [ Gitara Studio ]                          |
 |  - Multi-Site Workspace Switcher (Simpan profil repo di browser)  |
 |  - Dynamic Form Generator (Membaca schema.json tiap target repo)  |
 |  - Media Uploader & GitHub Actions Workflow Trigger               |
@@ -31,16 +31,16 @@ Dokumen ini adalah spesifikasi standar untuk **Admin Page (`portoupdater.github.
 ```
 
 ### Prinsip Desain Utama:
-1. **Zero-Coupling:** `portoupdater.github.io` tidak menyimpan kode tampilan atau struktur data hardcode milik portofolio mana pun. Semua form dirender secara dinamis dari `data/schema.json` milik repositori target yang sedang aktif.
-2. **Isolasi Keamanan:** Setiap repositori portofolio menggunakan **Fine-Grained PAT** masing-masing yang hanya memiliki akses *Read & Write* ke repositori tersebut (`Contents` & `Actions`).
+1. **Zero-Coupling:** `Gitara Studio` tidak menyimpan kode tampilan atau struktur data hardcode milik portofolio mana pun. Semua form dirender secara dinamis dari `data/schema.json` milik repositori target yang sedang aktif.
+2. **Isolasi Keamanan:** Setiap repositori situs menggunakan **Fine-Grained PAT** masing-masing yang hanya memiliki akses *Read & Write* ke repositori tersebut (`Contents` & `Actions`).
 3. **Cross-Domain Preview:** Karena admin berada di domain berbeda dari website target, setiap profil *workspace* menyimpan `liveUrl` (contoh: `https://hhhaaaannnnn.github.io`) untuk merender preview gambar secara akurat.
 
 ---
 
-## 2. Alur Kerja End-to-End (`portoupdater.github.io`)
+## 2. Alur Kerja End-to-End (`Gitara Studio`)
 
 ### Fase A: Multi-Site Workspace Management
-1. Pengguna membuka `portoupdater.github.io`.
+1. Pengguna membuka `Gitara Studio`.
 2. Sistem memuat daftar profil *workspace* dari `localStorage` (`gitcms_workspaces`).
 3. Pengguna dapat **Menambah Workspace Baru**, **Memilih Workspace Aktif** lewat dropdown di header, atau **Menghapus Workspace**:
    ```json
@@ -60,7 +60,7 @@ Dokumen ini adalah spesifikasi standar untuk **Admin Page (`portoupdater.github.
 1. Panggil `const schema = await cms.getJSON('data/schema.json')`.
 2. **Jika `schema === null` (Repo Baru / Belum Dimigrasi):**
    - Tampilkan layar **"Inisialisasi Struktur Data CMS"**.
-   - Tombol inisialisasi akan membuatkan kerangka dasar `data/schema.json`, `data/profile.json`, dan `data/projects.json` ke repo target dalam satu klik.
+   - Pilih preset di `core/starters.js`. Buat hanya file yang belum ada, lalu tulis skema terakhir.
 3. **Jika `schema` ditemukan:**
    - Render navigasi tab/sidebar secara dinamis berdasarkan array `schema.collections`.
 
@@ -78,9 +78,11 @@ Dokumen ini adalah spesifikasi standar untuk **Admin Page (`portoupdater.github.
 
 ---
 
+> Implementasi aktif ada di `core/git-cms.js`. Contoh berikut adalah referensi historis. Gunakan modul aktif agar dukungan Gitara dan proteksi createOnly tetap tersedia.
+
 ## 3. Universal Core Engine (`core/git-cms.js`)
 
-Modul JavaScript ES6 murni tanpa dependensi eksternal. Dapat dipakai di **`portoupdater.github.io`** (mode Admin dengan PAT) maupun di **website portofolio target** (mode Public Read tanpa PAT).
+Modul JavaScript ES6 murni tanpa dependensi eksternal. Dapat dipakai di **`Gitara Studio`** (mode Admin dengan PAT) maupun di **website portofolio target** (mode Public Read tanpa PAT).
 
 ```javascript
 export class GitCMS {
@@ -301,12 +303,12 @@ export class GitCMS {
 
 ---
 
-## 4. Prompt Generator untuk AI Agent (`portoupdater.github.io`)
+## 4. Prompt Generator untuk AI Agent (`Gitara Studio`)
 
-Salin dan tempelkan prompt ini ke AI Agent di dalam *workspace* proyek **`portoupdater.github.io`** untuk membangun aplikasi Admin Page-nya:
+Salin dan tempelkan prompt ini ke AI Agent di dalam *workspace* proyek **`Gitara Studio`** untuk membangun aplikasi Admin Page-nya:
 
 ```text
-Baca dokumen referensi `@arsitektur-admin-portoupdater.md`. Saya ingin membangun aplikasi Admin Control Panel statis (`index.html` dan `core/git-cms.js`) di workspace `portoupdater.github.io` dengan arsitektur One-to-Many (1 admin untuk mengelola banyak repositori portofolio berbeda).
+Baca dokumen referensi `@arsitektur-admin-portoupdater.md`. Saya ingin membangun aplikasi Admin Control Panel statis (`index.html` dan `core/git-cms.js`) di workspace `Gitara Studio` dengan arsitektur One-to-Many (1 admin untuk mengelola banyak repositori situs berbeda).
 
 Spesifikasi & Fitur Lengkap:
 
@@ -326,7 +328,7 @@ Spesifikasi & Fitur Lengkap:
 
 3. Schema-Driven Dynamic UI:
    - Setiap kali workspace dipilih/berubah, jalankan `cms.verifyConnection()` lalu `cms.getJSON('data/schema.json')`.
-   - Jika `schema.json` tidak ditemukan (404), tampilkan layar **"Inisialisasi Repo Baru"** yang dapat membuatkan `data/schema.json`, `data/profile.json`, dan `data/projects.json` standar ke repo target.
+   - Pilih preset di `core/starters.js`. Buat hanya file yang belum ada, lalu tulis skema terakhir.
    - Jika `schema.json` ditemukan, bangun menu navigasi koleksi secara dinamis (`single` maupun `list` dengan fitur Tambah, Edit, Hapus, dan Ubah Urutan / Reorder item).
    - Untuk field bertipe `image`: gunakan `cms.resolveAssetUrl(value)` untuk menampilkan thumbnail preview gambar dari repo target, dan sediakan input file yang otomatis memanggil `cms.uploadMedia(file)` saat gambar baru dipilih.
    - Untuk field bertipe `tags`: konversi input teks dipisahkan koma menjadi array string.

@@ -1,12 +1,12 @@
-# Panduan & Prompt Pembuatan Web Portofolio Baru (Kompatibel `portoupdater.github.io`)
+# Panduan & Prompt Pembuatan Web Portofolio Baru (Kompatibel `Gitara Studio`)
 
-Dokumen ini adalah cetak biru dan **Prompt Generator** resmi untuk membuat website portofolio baru dari nol yang langsung terhubung ke Admin Control Panel terpusat **`portoupdater.github.io`** (arsitektur *One-to-Many*).
+Dokumen ini adalah cetak biru dan **Prompt Generator** resmi untuk membuat website portofolio baru dari nol yang langsung terhubung ke Admin Control Panel terpusat **`Gitara Studio`** (arsitektur *One-to-Many*).
 
 ---
 
 ## Struktur Wajib Repositori Portofolio Baru
 
-Setiap proyek portofolio baru yang Anda buat harus memiliki struktur folder berikut agar otomatis dikenali oleh `portoupdater.github.io`:
+Setiap proyek portofolio baru yang Anda buat harus memiliki struktur folder berikut agar otomatis dikenali oleh `Gitara Studio`:
 
 ```text
 repo-porto-baru/
@@ -41,7 +41,7 @@ Panel admin memperlakukan semua field sebagai opsional dan dapat menyimpan `""`,
 Saat Anda ingin membuat website portofolio baru di workspace kosong, letakkan file `.md` ini di folder proyek tersebut, buka AI Agent Anda (Cursor, Windsurf, Copilot, Claude Code), lalu jalankan prompt berikut (cukup sesuaikan bagian `[DESKRIPSI GAYA VISUAL]`):
 
 ```text
-Baca dokumen referensi `@panduan-create-porto-baru.md`. Saya ingin membuat website portofolio statis baru dari nol yang 100% kompatibel dan dapat dikelola secara jarak jauh oleh Admin CMS saya di `portoupdater.github.io` (arsitektur `GitCMS`).
+Baca dokumen referensi `@panduan-create-porto-baru.md`. Saya ingin membuat website portofolio statis baru dari nol yang 100% kompatibel dan dapat dikelola secara jarak jauh oleh Admin CMS saya di `Gitara Studio` (arsitektur `GitCMS`).
 
 GAYA VISUAL & TEMA YANG DIINGINKAN:
 [Tulis gaya desain yang Anda mau di sini, contoh: "Minimalis modern dengan dark mode, tipografi editorial bersih, dan animasi halus saat scroll" atau "Brutalist aesthetic dengan aksen warna neon"].
@@ -53,7 +53,7 @@ Lakukan 4 langkah berikut secara berurutan di dalam workspace ini, lalu jalankan
 - Buatkan file `core/git-cms.js` yang mengekspor class `GitCMS` dengan method publik `async getJSON(path)` yang mem-fetch file JSON lokal menggunakan `fetch(`./${path}?t=${Date.now()}`)` agar browser selalu memuat pembaruan terbaru dari admin tanpa tertahan cache.
 
 ### 2. Buat Kontrak Skema (`data/schema.json`)
-Buatkan file `data/schema.json` yang mendefinisikan struktur data website ini agar `portoupdater.github.io` dapat otomatis merender form editnya. Gunakan struktur berikut (boleh ditambah koleksi seperti `experience` atau `services` jika sesuai dengan desain):
+Buatkan file `data/schema.json` yang mendefinisikan struktur data website ini agar `Gitara Studio` dapat otomatis merender form editnya. Gunakan struktur berikut (boleh ditambah koleksi seperti `experience` atau `services` jika sesuai dengan desain):
 ```json
 {
   "version": "1.0",
@@ -126,12 +126,12 @@ Buatkan file `data/schema.json` yang mendefinisikan struktur data website ini ag
 
 ---
 
-## Cara Menghubungkan ke `portoupdater.github.io` Setelah Selesai
+## Cara Menghubungkan ke `Gitara Studio` Setelah Selesai
 
 1. **Publish ke GitHub:** Buat repositori baru di GitHub (misalnya `porto-desain.github.io`), push seluruh kode hasil generate AI Agent, dan aktifkan **GitHub Pages**.
 2. **Buat Fine-Grained PAT:** Buat token baru di GitHub Settings yang hanya memiliki akses *Read & Write* (`Contents` dan `Actions`) khusus untuk repositori baru tersebut.
-3. **Tambahkan ke `portoupdater.github.io`:**
-   - Buka `portoupdater.github.io`.
+3. **Tambahkan ke `Gitara Studio`:**
+   - Buka `Gitara Studio`.
    - Klik **Tambah Workspace Baru**, masukkan nama label, owner, nama repo baru, `liveUrl`, dan PAT-nya.
    - Halaman admin akan langsung membaca `data/schema.json` dan siap digunakan untuk mengganti data dummy dengan konten asli Anda.
    - Setelah terhubung, uji ulang checklist verifikasi di atas dengan mengubah/mengosongkan beberapa field dari panel.

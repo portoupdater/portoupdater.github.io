@@ -1,6 +1,6 @@
 # Panduan & Prompt Migrasi Tanpa Merusak Tampilan (Zero-UI-Change)
 
-Dokumen ini dirancang khusus untuk memigrasikan website portofolio yang sudah jadi (seperti `hhhaaaannnnn.github.io`) agar terhubung ke Admin Control Panel **`portoupdater.github.io`** dengan jaminan **100% tampilan visual, animasi, dan struktur CSS tetap utuh seperti aslinya**.
+Dokumen ini dirancang khusus untuk memigrasikan website portofolio yang sudah jadi (seperti `hhhaaaannnnn.github.io`) agar terhubung ke Admin Control Panel **`Gitara Studio`** dengan jaminan **100% tampilan visual, animasi, dan struktur CSS tetap utuh seperti aslinya**.
 
 ---
 
@@ -20,7 +20,7 @@ Untuk mencegah hal tersebut, migrasi dilakukan dengan **3 aturan ketat**:
 Letakkan file ini di root proyek portofolio Anda (`hhhaaaannnnn.github.io`), buka AI Agent Anda (Cursor, Windsurf, Copilot, Claude Code), lalu jalankan prompt berikut:
 
 ```text
-Baca dokumen referensi `@panduan-migrasi-zero-ui-change.md`. Tugas Anda adalah memigrasikan website portofolio di workspace ini (`hhhaaaannnnn.github.io`) agar seluruh kontennya dapat dikelola dari jarak jauh oleh Admin CMS saya di `portoupdater.github.io`, DENGAN SYARAT MUTLAK: TIDAK BOLEH MERUSAK ATAU MENGUBAH TAMPILAN VISUAL, LAYOUT, CSS, MAUPUN ANIMASI SEDIKITPUN.
+Baca dokumen referensi `@panduan-migrasi-zero-ui-change.md`. Tugas Anda adalah memigrasikan website portofolio di workspace ini (`hhhaaaannnnn.github.io`) agar seluruh kontennya dapat dikelola dari jarak jauh oleh Admin CMS saya di `Gitara Studio`, DENGAN SYARAT MUTLAK: TIDAK BOLEH MERUSAK ATAU MENGUBAH TAMPILAN VISUAL, LAYOUT, CSS, MAUPUN ANIMASI SEDIKITPUN.
 
 Ikuti aturan ketat dan 4 langkah berikut secara berurutan:
 
@@ -48,7 +48,7 @@ Pindai seluruh teks, link, angka, dan path gambar yang ada di halaman ini, lalu 
 *(Catatan: Pertahankan path gambar lama apa adanya, seperti `images/works/...` atau `images/brand/...`, agar tidak ada gambar yang rusak).*
 
 ### LANGKAH 3: Generate Kontrak Skema (`data/schema.json`)
-Buatkan file `data/schema.json` dengan struktur `{"version": "1.0", "collections": [...]}` yang mendaftarkan semua koleksi di atas (`profile` bertipe `"single"`, serta `projects`, `services`, `experience`, `skills` bertipe `"list"`). Definisikan `fields` pada setiap koleksi menggunakan tipe standar (`text`, `textarea`, `image`, `number`, `url`) beserta `label`-nya agar `portoupdater.github.io` langsung merender form editnya secara otomatis.
+Buatkan file `data/schema.json` dengan struktur `{"version": "1.0", "collections": [...]}` yang mendaftarkan semua koleksi di atas (`profile` bertipe `"single"`, serta `projects`, `services`, `experience`, `skills` bertipe `"list"`). Definisikan `fields` pada setiap koleksi menggunakan tipe standar (`text`, `textarea`, `image`, `number`, `url`) beserta `label`-nya agar `Gitara Studio` langsung merender form editnya secara otomatis.
 
 ### LANGKAH 4: Pasang Skrip Hydration Non-Destruktif
 - Tambahkan `<script type="module">` di bagian paling bawah `index.html` (setelah seluruh skrip animasi/UI bawaan dimuat).
@@ -63,4 +63,4 @@ Buatkan file `data/schema.json` dengan struktur `{"version": "1.0", "collections
 Setelah AI Agent selesai memproses perintah di atas:
 1. Buka website lewat **Live Server** dan bandingkan berdampingan dengan versi live `https://hhhaaaannnnn.github.io` saat ini.
 2. Coba ubah satu teks kecil di `data/profile.json` secara lokal lalu refresh browser—jika teks di layar berubah mengikuti JSON namun gaya huruf, warna, jarak, dan animasinya sama persis, migrasi dinyatakan **berhasil 100%**.
-3. Lakukan `git push` ke repositori, lalu tambahkan repo tersebut ke daftar *workspace* di **`portoupdater.github.io`**.
+3. Lakukan `git push` ke repositori, lalu tambahkan repo tersebut ke daftar *workspace* di **`Gitara Studio`**.
