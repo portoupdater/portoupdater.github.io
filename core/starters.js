@@ -64,31 +64,71 @@
   ];
 
 
-function starter(label, id, title, extra) {
-  const fields = [
-    {key:'title', label:'Judul', type:'text'},
-    {key:'description', label:'Deskripsi', type:'textarea'},
-    ...extra
-  ];
-  return {label, schema:{version:'1.0', collections:[
-    {id:'site', label:'Informasi situs', type:'single', file:'data/site.json',
-     fields:[{key:'name',label:'Nama situs',type:'text'}, {key:'summary',label:'Ringkasan',type:'textarea'},
-       {key:'logo',label:'Logo',type:'image'}]},
-    {id, label:title, type:'list', itemLabel:'title', file:`data/${id}.json`, fields}
-  ]}, data:[{name:'',summary:'',logo:''}, []]};
+const fields = {
+  title:['Judul'], description:['Deskripsi','textarea'], image:['Gambar','image'],
+  link:['Tautan','url'], price:['Harga','number'], photos:['Galeri','gallery'],
+  category:['Kategori'], author:['Penulis'], tags:['Tag','tags'], body:['Isi','textarea'],
+  attachment:['Lampiran','file'], name:['Nama'], email:['Email'], phone:['Telepon'],
+  role:['Peran'], period:['Periode'], address:['Alamat','textarea'], date:['Tanggal'],
+  question:['Pertanyaan'], answer:['Jawaban','textarea'], button:['Teks tombol']
+};
+
+function section(id,label,keys='title description image',type='list') {
+  const columns = keys.split(' ').map(key=>{
+    const [label,type='text'] = fields[key];
+    return {key,label,type};
+  });
+  return {id,label,type,file:`data/${id}.json`,itemLabel:columns[0].key,fields:columns};
+}
+const single = (id,label,keys) => section(id,label,keys,'single');
+function preset(id,label,...collections) {
+  return {id,label,schema:{version:'1.0',collections},data:collections.map(c=>c.type==='list'?[]:{})};
+}
+const category = section('categories','Kategori','title description');
+const pricing = section('pricing','Harga','title price description link');
+const profile = single('site','Profil','name description image link');
+const contacts = single('contact','Kontak','email phone address link');
+const portfolio = preset('portfolio','Portfolio',
+  {...DEFAULT_SCHEMA.collections[0],label:'Profil, Hero & Kontak'}, DEFAULT_SCHEMA.collections[1],
+  section('skills','Keahlian / Skills','name category image'),
+  section('experience','Pengalaman Kerja','name role period description'),
+  section('organization','Organisasi','name role period description'),
+  section('education','Pendidikan','name period description'));
+portfolio.data[0]=DEFAULT_PROFILE;
+portfolio.data[1]=DEFAULT_PROJECTS;
+
+export function customPreset(names) {
+  if (!Array.isArray(names) || !names.length) throw Error('Masukkan minimal satu nama koleksi.');
+  const ids=new Set();
+  return preset('custom','Custom',...names.map(value=>{
+    const label=value.trim();
+    const id=label.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    if (!id || id.length>64 || id==='schema' || ids.has(id))
+      throw Error('Gunakan nama koleksi unik, maksimal 64 karakter. Nama schema dicadangkan.');
+    ids.add(id);
+    return section(id,label);
+  }));
 }
 
-const image = {key:'image',label:'Gambar',type:'image'};
-const link = {key:'url',label:'Tautan',type:'url'};
-const price = {key:'price',label:'Harga',type:'number'};
 export const starters = [
-  starter('Situs umum', 'pages', 'Halaman', [image, link]),
-  starter('Profil perusahaan', 'services', 'Layanan', [image, link]),
-  starter('Blog', 'articles', 'Artikel', [image, {key:'body',label:'Isi artikel',type:'textarea'}, {key:'tags',label:'Tag',type:'tags'}]),
-  starter('Katalog produk', 'products', 'Produk', [price, {key:'photos',label:'Galeri',type:'gallery'}, link]),
-  starter('Restoran', 'menu', 'Menu', [price, image, {key:'category',label:'Kategori',type:'text'}]),
-  starter('Dokumentasi', 'guides', 'Panduan', [link, {key:'attachment',label:'Lampiran',type:'file'}]),
-  {label:'Portofolio',schema:DEFAULT_SCHEMA,data:[DEFAULT_PROFILE,DEFAULT_PROJECTS]}
+  portfolio,
+  preset('landing','Landing Page',single('hero','Hero','title description image button link'),
+    section('features','Fitur'),pricing,section('testimonials','Testimoni','name description image'),
+    section('faq','FAQ','question answer'),single('cta','Ajakan bertindak','title button link')),
+  preset('company','Company Profile',profile,section('services','Layanan'),
+    section('team','Tim','name role image'),section('clients','Klien','name image link'),contacts),
+  preset('blog','Blog',section('articles','Artikel','title date author category tags image body'),
+    category,section('tags','Tag','name'),section('authors','Penulis','name image description')),
+  preset('catalog','Product Catalog',section('products','Produk','title category price description photos link'),
+    category,pricing,section('promos','Promo','title description image link')),
+  preset('restaurant','Restaurant',section('menu','Menu','title category price description image'),
+    category,section('promos','Promo'),section('locations','Lokasi','name address phone link')),
+  preset('docs','Documentation',section('guides','Panduan','title body attachment'),
+    section('tutorials','Tutorial','title body link'),section('api','Referensi API','title body link'),
+    section('changelog','Riwayat perubahan','title date body')),
+  preset('education','Education',profile,section('teachers','Pengajar','name role image'),
+    section('programs','Program'),section('awards','Prestasi'),section('announcements','Pengumuman','title date body attachment')),
+  customPreset(['Halaman'])
 ];
 
 export const schemaPath = 'data/schema.json';
