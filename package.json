@@ -1,13 +1,43 @@
 {
-  "name": "gitara-studio",
+  "name": "gitara",
   "version": "1.0.0",
-  "private": true,
-  "description": "Gitara CMS — schema-driven static content management for GitHub",
+  "description": "Schema-driven GitHub CMS framework and CLI with nine static site presets",
   "type": "module",
   "scripts": {
     "gitara": "node gitara.mjs",
     "dev": "node server.mjs",
     "start": "node server.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "build:editor": "node build-editor.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gitaracms/gitaracms.github.io.git"
+  },
+  "homepage": "https://gitaracms.github.io/",
+  "bin": {
+    "gitara": "gitara.mjs"
+  },
+  "files": [
+    "gitara.mjs",
+    "core/git-cms.js",
+    "core/starters.js",
+    "preview.js",
+    "content.js"
+  ],
+  "exports": {
+    ".": "./core/git-cms.js",
+    "./preview": "./preview.js",
+    "./starters": "./core/starters.js",
+    "./content": "./content.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "dompurify": "3.5.2",
+    "marked": "15.0.12",
+    "esbuild": "0.25.12",
+    "turndown": "7.2.5"
   }
 }

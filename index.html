@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = {
+    if (window.tailwind) tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
@@ -330,6 +330,14 @@
     @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
     .spin-slow { animation: spin 1s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
+      .gitara-page {height:auto;min-height:12rem;max-height:32rem;overflow:auto;line-height:1.65;overflow-wrap:anywhere}
+    .gitara-page :is(h1,h2,h3,h4,h5,h6){font-weight:750;font-size:1.2em;margin:.6em 0}
+    .gitara-page h1{font-size:1.7em}.gitara-page h2{font-size:1.4em}
+    .gitara-page p{margin:.6em 0}.gitara-page ul{list-style:disc}.gitara-page ol{list-style:decimal}
+    .gitara-page :is(ol,ul){padding-left:1.5em}.gitara-page pre{white-space:pre-wrap;background:#f1f5f9;padding:.8em}
+    .gitara-page blockquote{border-left:3px solid #818cf8;padding-left:1em}
+    .gitara-page a{color:#4338ca;text-decoration:underline}
+    .field-group [hidden]{display:none!important}.field-group button[aria-pressed=true]{background:#4338ca;color:white}
   </style>
 </head>
 <body class="min-h-screen font-sans antialiased">
@@ -1309,7 +1317,12 @@
   }
 
   /* ---------- Schema helpers ---------- */
-  const FIELD_TYPES = ['text', 'textarea', 'image', 'file', 'gallery', 'url', 'tags', 'number'];
+  import {splitMarkdown, joinMarkdown} from './content.js';
+  import {attachPreview} from './preview.js';
+  function mountEditors(root) {
+    if (root.querySelector('textarea[data-format]')) import('./editor.js').then(m=>m.mount(root)).catch(()=>toast('Editor','Gunakan mode sumber untuk saat ini.','warning'));
+  }
+  const FIELD_TYPES = ['markdown','richtext','text', 'textarea', 'image', 'file', 'gallery', 'url', 'tags', 'number'];
   function normalizeSchema(raw) {
     const cols = Array.isArray(raw && raw.collections) ? raw.collections : [];
     const used = new Set();
@@ -1333,13 +1346,16 @@
         if (accept) field.accept = accept;
         return field;
       }).filter(Boolean);
+      const markdown = /\.md$/i.test(file);
+      if (markdown && c.type === 'list') throw Error('Gunakan single untuk file Markdown.');
       collections.push({
+        markdown, preview:c.preview === true,
         key,
         label: String(c.label ?? key),
         file,
         type: c.type === 'list' ? 'list' : 'single',
         itemLabel: c.itemLabel ? String(c.itemLabel) : '',
-        fields
+        fields:markdown ? [{key:'body',label:'Markdown',type:'markdown'}] : fields
       });
     });
     return { version: (raw && raw.version) || '1.0', collections };
@@ -1657,7 +1673,7 @@
     const key = escapeHtml(field.key);
     const label = escapeHtml(field.label || field.key);
     const id = `field-${editor}-${String(field.key).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
-    const isWide = span && (field.type === 'textarea' || field.type === 'image' || field.type === 'file' || field.type === 'gallery');
+    const isWide = span && (['markdown','richtext'].includes(field.type) || field.type === 'textarea' || field.type === 'image' || field.type === 'file' || field.type === 'gallery');
     const wrapClass = `field-group${isWide ? ' sm:col-span-2' : ''}`;
     const folder = field.folder || 'assets/uploads';
     if (field.type === 'image') {
@@ -1714,7 +1730,10 @@
     }
     let control = '';
     let hint = '';
-    if (field.type === 'textarea') {
+    if (['markdown','richtext'].includes(field.type)) {
+      control = `<textarea id="${id}" class="input font-mono" rows="9" data-field="${key}" data-format="${field.type}">\n${escapeHtml(str)}</textarea>`;
+      hint = '<p class="field-hint">Gunakan Sumber untuk format khusus. Edit visual dapat menormalkan format dan membuang elemen yang tidak didukung.</p>';
+    } else if (field.type === 'textarea') {
       control = `<textarea id="${id}" class="input" rows="4" data-field="${key}" placeholder="Tulis ${label}...">${escapeHtml(str)}</textarea>`;
     } else if (field.type === 'tags') {
       control = `<input id="${id}" type="text" class="input" value="${escapeHtml(str)}" data-field="${key}" placeholder="Tag 1, Tag 2, Tag 3" spellcheck="false">`;
@@ -1934,6 +1953,8 @@
         </div>
       </form>
     </section>`;
+    mountEditors(root);
+    attachPreview($('single-form'), col, state.activeWorkspace?.liveUrl);
     updateDirtyUI();
   }
   async function saveSingle() {
@@ -1950,7 +1971,8 @@
     log(`Menyimpan ${col.label} ke ${col.file}...`, 'step');
     try {
       await flushPendingUploads(payload);
-      await state.cms.saveJSON(col.file, payload, `chore(cms): update ${col.file}`);
+      if (col.markdown) await state.cms.saveText(col.file, joinMarkdown(col.original,payload.body));
+      else await state.cms.saveJSON(col.file, payload, `chore(cms): update ${col.file}`);
       state.singleData = payload;
       state.dirty = false;
       log(`${col.label} tersimpan (${col.file}).`, 'success');
@@ -2144,6 +2166,7 @@
     $('item-close')?.addEventListener('click', () => closeItemDialog());
     $('item-cancel')?.addEventListener('click', () => closeItemDialog());
     $('item-form')?.addEventListener('submit', handleItemSubmit);
+    mountEditors(dialog);
     wireImageFallback(dialog);
   }
   function openItemDialog(index = null) {
@@ -2487,7 +2510,10 @@
     const seq = ++state.viewSeq;
     renderView();
     try {
-      const data = await state.cms.getJSON(col.file);
+      const raw = col.markdown ? await state.cms.getText(col.file) : await state.cms.getJSON(col.file);
+      if (seq !== state.viewSeq) return;
+      if (col.markdown) col.original = splitMarkdown(raw ?? '');
+      const data = col.markdown && raw !== null ? {body:col.original.body} : raw;
       if (seq !== state.viewSeq) return;
       if (col.type === 'single') {
         state.singleData = (data && typeof data === 'object' && !Array.isArray(data)) ? { ...data } : {};

@@ -13,6 +13,56 @@
 - **Studio** adalah panel GitHub Pages di `index.html`. Hubungkan repo website untuk mengedit konten.
 - **Framework** terdiri dari modul `core/` dan CLI `gitara.mjs`. Developer menjalankannya dari checkout Gitara dengan Node.js 20+ untuk menyiapkan repo website terpisah. Studio dan CLI memakai skema yang sama.
 
+## Framework dan CLI
+
+Gunakan Node.js 20 atau lebih baru. Paket npm berisi CLI, core, preset dan SDK preview. Panel Studio di-host terpisah. Pilih satu perintah inisialisasi untuk setiap situs baru.
+
+```sh
+npx gitara@latest list
+npx gitara@latest init ./website --preset portfolio --dry-run
+npx gitara@latest init ./website --preset portfolio
+```
+
+Untuk memakai modul dari aplikasi, jalankan `npm install gitara`, kemudian gunakan `import { Gitara } from 'gitara'`. Jangan sertakan PAT di website publik.
+
+## Editor opsional
+
+Skema lama tetap menggunakan editor asal. Tambahkan koleksi berikut ke array `collections` di `data/schema.json` sesuai kebutuhan.
+
+```json
+[
+  {
+    "id": "profile", "type": "single", "file": "data/profile.json",
+    "label": "Profil", "preview": true,
+    "fields": [
+      {"key":"name","type":"text","label":"Nama"},
+      {"key":"intro","type":"markdown","label":"Pengantar"},
+      {"key":"about","type":"richtext","label":"Tentang"}
+    ]
+  },
+  {"id":"guide","label":"Panduan","type":"single","file":"content/guide.md"}
+]
+```
+
+- `markdown` menyimpan teks Markdown, `richtext` menyimpan HTML. Keduanya didukung dalam objek maupun item daftar. Frontend harus merender format tersebut dan menyaring HTML sebelum ditampilkan.
+- Satu koleksi `single` dapat menunjuk satu berkas `.md`. Studio mempertahankan blok front matter YAML dan mengedit bagian isi. Tidak ada parsing atau eksekusi MDX.
+- Gunakan **Sumber** untuk HTML khusus, gambar, tabel, atau Markdown yang perlu dipertahankan persis. **Pratinjau** menyaring HTML dan tidak memuat gambar eksternal. **Visual** mendukung pemformatan dasar. Mengedit di mode Visual dapat menormalkan Markdown dan menghapus elemen yang tidak didukung. Periksa sumber sebelum menyimpan.
+- Untuk membangun ulang bundle editor di checkout, jalankan `npm install` lalu `npm run build:editor`. Lisensi dependensi ada di `EDITOR-LICENSES.txt`.
+
+### Edit teks pada situs
+
+Untuk koleksi JSON `single`, aktifkan `"preview":true`, isi Live URL HTTPS tepercaya di workspace dan pasang SDK pada situs yang mengizinkan iframe dari Studio. Gunakan origin berbeda dari Studio. Contoh untuk bundler setelah instalasi paket npm berikut menggunakan ID koleksi dan key field.
+
+```html
+<h1 data-gitara="profile.name">Nama</h1>
+<script type="module">
+  import { enableGitaraPreview } from 'gitara/preview';
+  enableGitaraPreview();
+</script>
+```
+
+Tanpa bundler, salin `preview.js` ke situs dan impor dari `./preview.js`. Untuk Studio yang di-host sendiri, berikan origin Studio sebagai argumen. Tombol **Edit di situs** membuka pratinjau setelah konfirmasi. Hanya teks pada elemen sederhana tanpa anak yang ditandai dan sesuai field `text` atau `textarea` yang disinkronkan. Klik **Simpan Perubahan** di Studio untuk commit. Gunakan form biasa jika embedding diblokir atau SDK belum dipasang.
+
 ## CLI lokal
 
 Dari folder Gitara, jalankan salah satu contoh berikut. Ganti folder tujuan sesuai proyek.
