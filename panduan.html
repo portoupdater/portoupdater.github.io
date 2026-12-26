@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panduan · Gitara Studio</title>
+<meta name="description" content="Pelajari cara menghubungkan repository, mengedit konten, dan menyimpan perubahan di Gitara Studio lewat simulasi interaktif.">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%23ffda60%22%2F%3E%3Cpath%20d%3D%22M22%2010a8.5%208.5%200%201%200%202.3%206H16m6-6-5%205%22%20fill%3D%22none%22%20stroke%3D%22%23191a18%22%20stroke-width%3D%223.2%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2210%22%20r%3D%222.5%22%2F%3E%3C%2Fsvg%3E">
+<style>
+:root{color-scheme:dark;--y:#ffda60;--line:#34363a;--muted:#b3b6bd;--bg:#131416;--panel:#1d1f22}
+*{box-sizing:border-box}html{scroll-padding-top:80px}body{margin:0;background:var(--bg);color:#f5f4ef;font:16px/1.6 system-ui,sans-serif}
+a{color:var(--y);text-underline-offset:4px}a,button,input{touch-action:manipulation}button,input{font:inherit;color:inherit}button,summary{cursor:pointer}
+:focus-visible{outline:3px solid var(--y);outline-offset:4px}
+.wrap{width:min(1110px,92%);margin:auto}
+header{position:sticky;top:0;background:#131416fa;border-bottom:1px solid var(--line);z-index:2}
+header .wrap,.brand,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header .wrap{height:66px}header a,nav a,footer a{text-decoration:none}
+.brand{font-size:19px;letter-spacing:-.7px;color:white;gap:6px}.brand svg{margin-right:4px}.brand small{border-left:1px solid #51545a;padding-left:16px;margin-left:10px;color:var(--muted);letter-spacing:0}
+.button,button{background:#292c30;border:1px solid #41444a;border-radius:9px;padding:10px 16px;font-size:14px;font-weight:650;color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px}
+.button:hover,button:hover{filter:brightness(1.16)}.gold{background:var(--y);border-color:var(--y);color:#161719}
+main{padding:52px 0 30px}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.16;letter-spacing:-.045em}h1{font-size:clamp(35px,4.6vw,60px)}h1 span,.n{color:var(--y)}p{color:var(--muted);margin-top:12px}strong{color:#fff}
+.tour{margin-top:34px;border:1px solid #414449;border-radius:18px;overflow:hidden;display:grid;grid-template-columns:39% 61%;background:var(--panel)}
+.steps{padding:clamp(22px,3vw,40px);display:flex;flex-direction:column}
+.n,.tag{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+progress{appearance:none;width:100%;height:4px;border:0;background:#414448;border-radius:8px;overflow:hidden;margin:15px 0 28px}
+progress::-webkit-progress-bar{background:#414448}progress::-webkit-progress-value{background:var(--y)}progress::-moz-progress-bar{background:var(--y)}
+h2{font-size:clamp(26px,2.6vw,35px)}.steps p{margin-bottom:26px;font-size:15px}.steps .row{margin-top:auto}
+button:disabled{opacity:.4;cursor:default}
+.stage{display:grid;align-content:center;justify-items:center;gap:19px;padding:36px 7%;background:radial-gradient(#51504b 1px,transparent 1px) 0 0/16px 16px,#232527;min-height:424px}
+.tag{background:#191a1c;border:1px solid #41444a;color:#ddd;padding:5px 10px;border-radius:6px;text-align:center;font-size:11px}
+.demo{background:var(--bg);border-radius:12px;width:100%;max-width:450px;border:1px solid #4b4e53;box-shadow:0 16px 36px #0005;overflow:hidden}
+.bar{padding:13px 18px;border-bottom:1px solid var(--line);display:flex;gap:9px;align-items:center;font-size:13px;font-weight:650}
+.bar svg{width:22px;height:22px}.bar small{color:var(--muted);margin-left:auto}
+.screen{padding:22px;display:grid;gap:12px;font-size:14px}.screen h3{font-size:22px}.screen p{margin:0;font-size:14px}.screen small{color:#c2c5cb}
+.screen label{font-size:13px;font-weight:600}.screen input,.box{display:block;width:100%;min-width:0;margin-top:5px;padding:10px 12px;font-size:16px;background:#202225;border:1px solid #42454b;border-radius:7px;overflow-wrap:anywhere}
+.screen input{border-color:var(--y)}.box{font-size:14px}.screen svg{max-width:100%;margin:auto}.ok{color:#9de8b5}
+nav{display:flex;gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:26px 0;font-size:14px;font-weight:600}
+nav a{color:#ddd}nav a:hover,summary:hover{color:var(--y)}
+article{display:grid;grid-template-columns:32% minmax(0,1fr);gap:6%;padding:52px 0;border-bottom:1px solid var(--line)}
+article h2{margin-top:8px;font-size:29px}article p:first-child{margin-top:0}
+ol{margin:0;padding-left:22px}li+li{margin-top:14px}li::marker{color:var(--y);font-weight:700}li{padding-left:5px;color:#d3d5da}
+code,pre{font:14px/1.6 ui-monospace,monospace;color:#ffe69c;overflow-wrap:anywhere}pre{background:#1b1d20;border:1px solid var(--line);border-radius:10px;padding:16px;white-space:pre-wrap}
+details{border-bottom:1px solid var(--line);padding:15px 0}details:first-child{padding-top:0}details:last-child{border:0}summary{font-weight:650}footer{font-size:14px;padding:24px 0 38px}
+@media(max-width:790px){.tour,article{grid-template-columns:100%;gap:0}.stage{min-height:0;padding:24px 5%}.steps{padding:22px}.steps p{margin-bottom:18px}progress{margin:10px 0 16px}main{padding-top:30px}.tour{margin-top:22px}article{padding:32px 0;gap:20px}nav{gap:12px 20px}.brand small{display:none}.screen{padding:16px}.button,button{padding:9px 12px}.row{flex-wrap:wrap}.brand{font-size:17px}.brand svg{width:27px}}
+@media(max-width:360px){.brand span{display:none}.steps{padding:16px}.screen{padding:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="./" class="brand">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffda60"/><path d="M22 10a8.5 8.5 0 1 0 2.3 6H16m6-6-5 5" fill="none" stroke="#191a18" stroke-width="3.2"/><circle cx="22" cy="10" r="2.5"/></svg><b>Gitara</b> <span>Studio</span><small>Panduan</small></a><a class="button" href="./">Buka Studio ↗︎</a></div></header>
+<main class="wrap" id="awal">
+<h1>Edit website pertamamu<span>.</span></h1>
+<p>Coba alur Gitara Studio dalam empat langkah. Simulasi ini tidak memerlukan akun atau token.</p>
+<section class="tour" aria-label="Simulasi interaktif">
+<div class="steps">
+<div class="n" id="number">Langkah 01 / 04</div><progress aria-label="Kemajuan simulasi" value="1" max="4"></progress>
+<div aria-live="polite"><h2 id="title">Tambahkan website</h2><p id="desc">Di halaman awal Studio, pilih <strong>Tambah website</strong>. Kalau sudah ada website lain, gunakan tombol <strong>+</strong> di samping pemilih website.</p></div>
+<div class="row"><button id="back" disabled>← Kembali</button><button id="next" class="gold">Lanjut →</button></div>
+</div>
+<div class="stage">
+<div class="demo"><div class="bar">Gitara Studio <small id="site">Ruang kerja</small></div>
+<div class="screen" id="screen">
+<svg width="132" height="92" viewBox="0 0 132 92" aria-hidden="true">
+<g stroke="#101113" stroke-width="2.5" stroke-linejoin="round"><path fill="#c9a138" d="M12 77 6 17Q6 12 12 12H48L59 22H114V77Z"/>
+<g transform="rotate(-8 68 39)"><rect x="32" y="6" width="75" height="63" rx="5" fill="#f5f0df"/><path d="M40 17H96M40 25H82M40 33H90"/></g>
+<path fill="#ffda60" d="M12 82 18 36Q19 32 24 32H56L65 40H125L119 79Q118 84 113 84Z"/>
+<path d="M66 69V51m0 13q12 0 12-10" fill="none"/><g fill="#fff"><circle cx="66" cy="51" r="3"/><circle cx="78" cy="54" r="3"/><circle cx="66" cy="69" r="3"/></g></g></svg>
+<h3>Hubungkan website pertamamu.</h3>
+<button class="gold" data-next>＋ Tambah website</button>
+</div></div>
+<span class="tag">Simulasi · Data contoh</span></div>
+</section>
+<nav aria-label="Isi panduan"><a href="#hubungkan">01 &nbsp; Hubungkan GitHub</a><a href="#konten">02 &nbsp; Kelola konten</a><a href="#pengembang">03 &nbsp; Untuk developer</a><a href="#bantuan">04 &nbsp; Bantuan</a></nav>
+<article id="hubungkan"><div><span class="n">01 / Persiapan</span><h2>Hubungkan GitHub</h2></div><div>
+<ol><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Buat token GitHub ↗︎</a> bertipe <strong>fine-grained</strong>. Pilih pemilik dan batasi akses ke repo website yang ingin kamu kelola. Beri izin <strong>Contents → Read and write</strong>. Tambahkan izin tulis Actions hanya jika ingin menjalankan workflow dari Studio.</li>
+<li>Buka <a href="./">Gitara Studio</a>, pilih <strong>Tambah website</strong>, lalu isi nama website dan token. Pilih pemilik serta nama repo. Misalnya, untuk <code>rani/portofolio</code>, pemiliknya <code>rani</code> dan nama reponya <code>portofolio</code>.</li>
+<li>Isi branch yang menyimpan konten, misalnya <code>main</code>. Jika ingin mengedit langsung di halaman, masukkan URL HTTPS situs tepercaya ke kolom URL website. Pilih <strong>Simpan &amp; Hubungkan</strong>.</li></ol>
+<p><strong>Jaga kerahasiaan token.</strong> Studio menyimpannya di browser ini. Jangan tempel token ke kode website atau bagikan file backup.</p>
+</div></article>
+<article id="konten"><div><span class="n">02 / Studio</span><h2>Kelola konten</h2></div><div>
+<details open><summary>Ubah teks, foto, atau CV</summary><p>Pilih koleksi dari sidebar. Di HP, ketuk nama koleksi di atas formulir. Pada formulir panjang, cari nama kolom atau ketik <strong>PDF</strong>. Pilih berkas dan tekan <strong>Simpan</strong>. Jenis kolom dan format berkas mengikuti skema website.</p></details>
+<details><summary>Tambah proyek atau artikel</summary><p>Buka koleksi daftar lalu pilih tombol tambah. Isi formulir dan tekan <strong>Terapkan Item</strong>. Periksa daftar, lalu tekan <strong>Simpan</strong> untuk mengirim seluruh perubahan ke repo.</p></details>
+<details><summary>Gunakan editor visual dan Markdown</summary><p>Pada kolom Markdown, gunakan <strong>Visual</strong> untuk format dasar, <strong>Sumber</strong> untuk sintaks asli, dan <strong>Pratinjau</strong> untuk memeriksa hasil. Periksa kembali sumber jika memakai format khusus.</p><p>Jika tersedia, pilih <strong>Edit di situs</strong>, periksa alamat tujuan dan konfirmasi. Klik teks yang ditandai di halaman, lalu simpan dari Studio.</p></details>
+<details><summary>Periksa hasil di website</summary><p>Setelah Studio memberi konfirmasi, periksa commit di branch tujuan. Untuk GitHub Pages, tunggu deployment selesai di tab Actions sebelum memuat ulang website.</p></details>
+</div></article>
+<article id="pengembang"><div><span class="n">03 / Framework</span><h2>Siapkan website</h2></div><div>
+<p><strong>Repo baru</strong> — Saat skema belum ada, Studio menawarkan inisialisasi. Pilih jenis konten, periksa daftar file, lalu klik <strong>Inisialisasi Struktur Data CMS</strong>. Langkah ini membuat data awal. Frontend perlu membaca data tersebut untuk menampilkannya.</p>
+<p><strong>Website yang sudah ada</strong> — Petakan file JSON yang sekarang dipakai di <code>data/schema.json</code>. Contoh ini membuat satu menu Profil dengan kolom Nama.</p>
+<pre><code>{
+  "collections": [{
+    "id": "profile",
+    "label": "Profil",
+    "type": "single",
+    "file": "data/profile.json",
+    "fields": [{
+      "key": "name",
+      "label": "Nama",
+      "type": "text"
+    }]
+  }]
+}</code></pre>
+<p>Isi <code>data/profile.json</code> dengan <code>{"name":"Rani"}</code>. Pada halaman utama, baca data dan tampilkan ke elemen nama.</p>
+<pre><code>&lt;h1 data-gitara="profile.name"&gt;Rani&lt;/h1&gt;
+&lt;script type="module"&gt;
+  const res = await fetch('./data/profile.json');
+  if (res.ok) {
+    const profile = await res.json();
+    document.querySelector('[data-gitara="profile.name"]').textContent = profile.name;
+  }
+&lt;/script&gt;</code></pre>
+<p>Untuk edit langsung, tambahkan <code>"preview": true</code> pada koleksi <code>single</code>. Salin <a href="./preview.js">preview.js</a> ke root situs, lalu tambahkan kode berikut di halaman utama. Gunakan elemen teks sederhana tanpa anak dan kolom <code>text</code> atau <code>textarea</code>.</p>
+<pre><code>&lt;script type="module"&gt;
+  import { enableGitaraPreview } from './preview.js';
+  enableGitaraPreview();
+&lt;/script&gt;</code></pre>
+<p>Untuk membuat data awal lewat terminal, jalankan dari folder <a href="https://github.com/gitaracms/gitaracms.github.io">kode Gitara</a> dengan Node.js 20+. Periksa hasil simulasi sebelum menjalankan tanpa <code>--dry-run</code>.</p>
+<pre><code>node gitara.mjs list
+node gitara.mjs init ../website --preset portfolio --dry-run</code></pre>
+</div></article>
+<article id="bantuan"><div><span class="n">04 / Bantuan</span><h2>Kendala umum</h2></div><div>
+<details><summary>Repo tidak muncul atau gagal disimpan</summary><p>Periksa pemilik, nama repo, branch, masa berlaku token dan izin tulis Contents. Jika branch dilindungi, gunakan branch yang mengizinkan perubahan dan ikuti proses peninjauan repo.</p></details>
+<details><summary>Menu atau kolom berbeda dari contoh</summary><p>Studio membaca <code>data/schema.json</code> dari branch pilihan. Pastikan koleksi memiliki file dan field yang tepat. Muat ulang setelah perubahan skema tersimpan.</p></details>
+<details><summary>Tombol Edit di situs tidak tersedia</summary><p>Periksa URL HTTPS, <code>preview</code>, SDK, dan tipe koleksi. Situs harus berada di origin yang berbeda dari Studio serta mengizinkan tampilan di iframe. Gunakan formulir biasa jika iframe diblokir.</p></details>
+<details><summary>Bagaimana pindah perangkat?</summary><p>Pilih <strong>Backup → Ekspor JSON</strong> dan simpan file secara pribadi karena berisi token. Di perangkat tujuan gunakan <strong>Impor backup</strong> atau <strong>Backup → Impor JSON</strong>. Backup ini memindahkan koneksi website. Kontennya tetap berada di GitHub.</p></details>
+</div></article>
+</main>
+<footer class="wrap"><a href="#awal">↑ Kembali ke atas</a><a href="./">Buka Studio ↗︎</a></footer>
+<script>
+const el=id=>document.getElementById(id);
+document.querySelector('.bar').prepend(document.querySelector('.brand svg').cloneNode(true));
+const tour=[
+ [el('title').textContent,el('desc').innerHTML,el('screen').innerHTML],
+ ['Hubungkan repo','Di Studio, pilih pemilik, repo dan branch yang menyimpan konten. Di sini semua data sudah disiapkan. Klik <strong>Simpan &amp; Hubungkan</strong> untuk mencoba.',
+ '<h3>Hubungkan website</h3><div>Pemilik / Repo<div class="box">rani / portofolio</div></div><div>Branch<div class="box">main</div></div><button class="gold" data-next>Simpan &amp; Hubungkan</button>'],
+ ['Ubah nama profil','Coba ganti nama di kolom <strong>Nama Lengkap</strong>, lalu tekan <strong>Simpan</strong>. Di Studio, menu dan isian mengikuti skema tiap website.',
+ '<small>Konten &nbsp; / &nbsp; Profil &amp; Bio</small><h3>Profil &amp; Bio</h3><label>Nama Lengkap<input id="fullname" maxlength="48" autocomplete="off"></label><button class="gold" data-next>Simpan</button>'],
+ ['Periksa hasilnya','Nama di halaman contoh mengikuti isianmu. Di Studio, tombol <strong>Simpan</strong> membuat commit di GitHub. Tunggu deployment selesai untuk melihat perubahan di website.',
+ '<div class="ok">✓ Simulasi selesai</div><div style="background:#fff5d9;color:#242321;border-radius:8px;padding:25px 18px;overflow-wrap:anywhere"><small style="color:#665932">PORTOFOLIO</small><h3 id="result" style="margin:12px 0"></h3>Desainer produk</div><a class="button gold" href="./">Buka Studio ↗︎</a>']
+];
+let current=0,person='Rani Putri';
+function show(i){
+ const field=el('fullname');
+ if(field)person=field.value.trim()||'Rani Putri';
+ current=i;
+ const [title,desc,screen]=tour[i];
+ el('number').textContent='Langkah 0'+(i+1)+' / 04';
+ document.querySelector('progress').value=i+1;
+ el('title').textContent=title;el('desc').innerHTML=desc;el('screen').innerHTML=screen;
+ el('site').textContent=i<2?'Ruang kerja':'Portofolio';
+ if(el('fullname'))el('fullname').value=person;
+ if(el('result'))el('result').textContent='Halo, saya '+person+'.';
+ el('back').disabled=!i;
+ el('next').textContent=i===3?'Ulangi ↻':'Lanjut →';
+}
+el('back').onclick=()=>show(Math.max(0,current-1));
+el('next').onclick=()=>{if(current===3)person='Rani Putri';show((current+1)%4)};
+el('screen').onclick=e=>{if(e.target.closest('[data-next]')){show(current+1);el('screen').querySelector('input,button,a').focus({preventScroll:true})}};
+</script>
+</body>
+</html>

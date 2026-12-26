@@ -199,5 +199,5 @@ textarea.input{resize:vertical;line-height:1.6}
  .record>span:first-child{display:none}
  .image-preview{width:100%}
 }
-@media(max-width:459px){body:not(.no-sites) .manual{display:none}.rail{padding-inline:14px}.record>div:last-child{justify-content:space-between}.record .btn{padding-inline:7px}.record .icon-btn{width:40px}}
+@media(max-width:459px){body:not(.no-sites) .manual{width:36px;justify-content:center}body:not(.no-sites) .manual span,body:not(.no-sites) .manual svg{display:none}body:not(.no-sites) .manual:before{content:"?";border:1.5px solid currentColor;border-radius:50%;width:20px;line-height:17px;text-align:center;font-size:13px}.rail{padding-inline:14px}.record>div:last-child{justify-content:space-between}.record .btn{padding-inline:7px}.record .icon-btn{width:40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
