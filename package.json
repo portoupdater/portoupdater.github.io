@@ -5,6 +5,7 @@
   "description": "Gitara CMS — schema-driven static content management for GitHub",
   "type": "module",
   "scripts": {
+    "gitara": "node gitara.mjs",
     "dev": "node server.mjs",
     "start": "node server.mjs",
     "test": "node --test"

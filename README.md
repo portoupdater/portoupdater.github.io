@@ -8,11 +8,41 @@
 
 ---
 
+## Dua cara memakai Gitara
+
+- **Studio** adalah panel GitHub Pages di `index.html`. Hubungkan repo website untuk mengedit konten.
+- **Framework** terdiri dari modul `core/` dan CLI `gitara.mjs`. Developer menjalankannya dari checkout Gitara dengan Node.js 20+ untuk menyiapkan repo website terpisah. Studio dan CLI memakai skema yang sama.
+
+## CLI lokal
+
+Dari folder Gitara, jalankan salah satu contoh berikut. Ganti folder tujuan sesuai proyek.
+
+```sh
+node gitara.mjs list
+node gitara.mjs init ../website --preset landing --dry-run
+node gitara.mjs init ../website --preset landing
+node gitara.mjs init ../agenda --preset custom --collections "Agenda,Galeri,Sponsor"
+```
+
+| Preset | ID | Contoh isi |
+|---|---|---|
+| Portfolio | `portfolio` | Profil, proyek, keahlian, pengalaman, organisasi, pendidikan |
+| Landing Page | `landing` | Hero, fitur, harga, testimoni, FAQ, CTA |
+| Company Profile | `company` | Profil, layanan, tim, klien, kontak |
+| Blog | `blog` | Artikel, kategori, tag, penulis |
+| Product Catalog | `catalog` | Produk, kategori, harga, promo |
+| Restaurant | `restaurant` | Menu, kategori, promo, lokasi |
+| Documentation | `docs` | Panduan, tutorial, API, perubahan |
+| Education | `education` | Profil, pengajar, program, prestasi, pengumuman |
+| Custom | `custom` | Daftar koleksi sendiri, default Halaman |
+
+Custom membuat koleksi daftar dengan judul, deskripsi dan gambar. Ubah field atau tipe koleksi di `data/schema.json`. CLI menulis JSON lokal tanpa push. Commit dan push berkas situs untuk membacanya di Studio. Skema yang sudah ada tetap menjadi sumber sidebar. Inisialisasi tidak membuat desain frontend atau mengubah skema lama.
+
 ## Mulai dengan Gitara
 
 1. Jalankan `npm run dev` dan buka `http://localhost:3000` atau gunakan panel yang di-deploy melalui Pages.
 2. Pilih **Tambah Website Pertama** lalu hubungkan repo dan branch situs. Gunakan token dengan akses hanya ke repo target.
-3. Untuk repo tanpa skema, pilih situs umum, profil perusahaan, blog, katalog produk, restoran, dokumentasi, atau portofolio. Periksa daftar file sebelum inisialisasi.
+3. Untuk repo tanpa skema, pilih salah satu dari sembilan preset di bawah. Periksa daftar file sebelum inisialisasi.
 4. Untuk situs yang sudah ada, petakan data ke `data/schema.json`. Gunakan panduan migrasi agar tampilan dan animasi lama tetap utuh. Frontend harus membaca berkas JSON tersebut.
 
 Preset di `core/starters.js` hanya membuat data awal. Untuk membuat jenis situs lain cukup definisikan koleksi sendiri. Skema ditulis terakhir setelah data. Setiap file dibuat dalam commit terpisah. Jika koneksi terputus, ulangi dengan preset yang sama. File lama yang bentuknya cocok akan dipakai kembali. Periksa kesesuaian field secara manual.
