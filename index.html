@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="GitCMS Control Panel - kelola banyak website portofolio statis langsung dari repositori GitHub.">
-  <title>GitCMS · Control Panel</title>
+  <meta name="description" content="Gitara Studio - kelola banyak situs statis langsung dari repositori GitHub.">
+  <title>Gitara Studio · CMS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -372,7 +372,7 @@
     <div class="mr-1 flex items-center gap-2.5">
       <span class="brand-mark"><svg class="h-5 w-5" aria-hidden="true"><use href="#i-layers"></use></svg></span>
       <span class="leading-tight">
-        <span class="block text-[15px] font-extrabold tracking-tight text-slate-900">GitCMS</span>
+        <span class="block text-[15px] font-extrabold tracking-tight text-slate-900">Gitara Studio</span>
         <span class="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 sm:block">Control Panel</span>
       </span>
     </div>
@@ -460,7 +460,7 @@
 <div id="toast-container" class="pointer-events-none fixed inset-x-4 bottom-4 z-[100] flex flex-col items-end gap-2 sm:left-auto sm:right-5 sm:bottom-5 sm:w-[380px]" aria-live="polite"></div>
 
 <script type="module">
-  import { GitCMS } from './core/git-cms.js';
+  import { Gitara } from './core/git-cms.js';
 
   const WORKSPACES_KEY = 'gitcms_workspaces';
   const ACTIVE_KEY = 'gitcms_active_workspace';
@@ -469,70 +469,7 @@
   const MAX_FILE_BYTES = 20 * 1024 * 1024;
   const LOG_MAX = 200;
 
-  const DEFAULT_SCHEMA = {
-    version: '1.0',
-    collections: [
-      {
-        id: 'profile',
-        label: 'Profil & Bio',
-        file: 'data/profile.json',
-        type: 'single',
-        fields: [
-          { key: 'name', label: 'Nama Lengkap', type: 'text' },
-          { key: 'role', label: 'Jabatan / Role', type: 'text' },
-          { key: 'tagline', label: 'Tagline Hero', type: 'text' },
-          { key: 'about', label: 'Tentang Saya', type: 'textarea' },
-          { key: 'avatar', label: 'Foto Profil', type: 'image' },
-          { key: 'resume', label: 'CV / Resume (PDF)', type: 'file', accept: '.pdf,application/pdf' },
-          { key: 'location', label: 'Lokasi', type: 'text' },
-          { key: 'email', label: 'Email Kontak', type: 'text' },
-          { key: 'github', label: 'URL GitHub', type: 'url' },
-          { key: 'linkedin', label: 'URL LinkedIn', type: 'url' }
-        ]
-      },
-      {
-        id: 'projects',
-        label: 'Daftar Proyek',
-        file: 'data/projects.json',
-        type: 'list',
-        itemLabel: 'title',
-        fields: [
-          { key: 'title', label: 'Judul Proyek', type: 'text' },
-          { key: 'category', label: 'Kategori', type: 'text' },
-          { key: 'year', label: 'Tahun', type: 'text' },
-          { key: 'description', label: 'Deskripsi Singkat', type: 'textarea' },
-          { key: 'cover_image', label: 'Gambar Cover', type: 'image' },
-          { key: 'tags', label: 'Teknologi / Tags', type: 'tags' },
-          { key: 'demo_url', label: 'Link Demo / Repo', type: 'url' }
-        ]
-      }
-    ]
-  };
-
-  const DEFAULT_PROFILE = {
-    name: 'Nama Lengkap Anda',
-    role: 'Web Developer & Designer',
-    tagline: 'Membangun pengalaman web yang bersih, cepat, dan berkarakter.',
-    about: 'Tulis deskripsi singkat tentang diri Anda di sini.',
-    avatar: 'https://placehold.co/400x400/18181b/ffffff?text=Foto+Profil',
-    resume: '',
-    location: 'Jakarta, Indonesia',
-    email: 'email@contoh.com',
-    github: 'https://github.com/username',
-    linkedin: 'https://linkedin.com/in/username'
-  };
-
-  const DEFAULT_PROJECTS = [
-    {
-      title: 'Proyek Pertama',
-      category: 'Web Design',
-      year: '2026',
-      description: 'Deskripsi singkat proyek pertama Anda.',
-      cover_image: 'https://placehold.co/800x600/18181b/ffffff?text=Project+Preview',
-      tags: ['HTML', 'CSS', 'JavaScript'],
-      demo_url: 'https://github.com/username'
-    }
-  ];
+  import { starters, initialize } from './core/starters.js';
 
   const state = {
     workspaces: [],
@@ -844,7 +781,7 @@
   async function lookupRepos(pat, owner) {
     const seq = ++repoLookup.seq;
     try {
-      const api = new GitCMS({ owner, repo: '', branch: 'main', pat });
+      const api = new Gitara({ owner, repo: '', branch: 'main', pat });
       const repos = await api.getRepos(owner);
       if (seq !== repoLookup.seq || owner !== repoLookup.owner || pat !== repoLookup.pat) return;
       repoLookup.status = 'ok';
@@ -960,7 +897,7 @@
   async function lookupOwners(pat) {
     const seq = ++ownerLookup.seq;
     try {
-      const api = new GitCMS({ owner: '', repo: '', branch: 'main', pat });
+      const api = new Gitara({ owner: '', repo: '', branch: 'main', pat });
       const owners = await api.getOwners();
       if (seq !== ownerLookup.seq || pat !== ownerLookup.pat) return;
       ownerLookup.status = 'ok';
@@ -1085,7 +1022,7 @@
               <div class="flex-1 space-y-4 px-5 py-4 sm:px-6 lg:min-h-0 lg:overflow-y-auto">
                 <div>
                   <label class="label" for="ws-label">Nama Label Website <span class="text-rose-500">*</span></label>
-                  <input id="ws-label" type="text" class="input" value="${escapeHtml(ws.label)}" placeholder="Portofolio Saya" maxlength="80" required>
+                  <input id="ws-label" type="text" class="input" value="${escapeHtml(ws.label)}" placeholder="Situs Saya" maxlength="80" required>
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2">
                   <div>
@@ -1223,7 +1160,7 @@
     const pat = $('ws-pat').value.trim();
     if (!isValidOwner(owner)) return showWorkspaceFormError('Target GitHub Owner tidak valid. Gunakan huruf, angka, atau tanda hubung.');
     if (!isValidRepo(repo)) return showWorkspaceFormError('Target nama repo tidak valid. Gunakan huruf, angka, titik, garis bawah, atau tanda hubung.');
-    if (!isValidBranch(branch)) return showWorkspaceFormError('Nama branch tidak valid. Contoh yang benar: main atau feature/porto-baru.');
+    if (!isValidBranch(branch)) return showWorkspaceFormError('Nama branch tidak valid. Contoh yang benar: main atau feature/konten.');
     if (liveUrl === null) return showWorkspaceFormError('Live Website URL harus diawali http:// atau https://, atau kosongkan.');
     if (!pat) return showWorkspaceFormError('Fine-Grained PAT wajib diisi.');
 
@@ -1310,7 +1247,7 @@
       return;
     }
     const payload = {
-      app: 'GitCMS Control Panel',
+      app: 'Gitara Studio',
       version: 1,
       exportedAt: new Date().toISOString(),
       activeWorkspaceId: state.activeId,
@@ -1320,7 +1257,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `gitcms-workspaces-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `gitara-workspaces-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1849,8 +1786,8 @@
     if (!root) return;
     root.innerHTML = `<section class="mx-auto max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
       <span class="brand-mark mx-auto !h-14 !w-14 !rounded-2xl">${icon('layers', 'h-7 w-7')}</span>
-      <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">Selamat datang di GitCMS</h1>
-      <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500">Kelola konten banyak website portofolio statis langsung dari browser. Tambahkan workspace berisi owner, nama repo, dan Fine-Grained PAT untuk mulai.</p>
+      <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">Selamat datang di Gitara</h1>
+      <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500">Kelola konten banyak situs statis langsung dari browser. Tambahkan workspace berisi owner, nama repo, dan Fine-Grained PAT untuk mulai.</p>
       <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
         <button type="button" class="btn btn-primary btn-lg" data-action="open-add-workspace">${icon('plus', 'h-4 w-4')}<span>Tambah Website Pertama</span></button>
       </div>
@@ -1880,10 +1817,13 @@
       <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">${icon('sparkles', 'h-7 w-7')}</span>
       <h1 class="mt-4 text-xl font-extrabold tracking-tight text-slate-900">Inisialisasi Repo Baru</h1>
       <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500">Repo <span class="font-semibold text-slate-700">${escapeHtml(ws ? `${ws.owner}/${ws.repo}` : '')}</span> belum memiliki <span class="font-mono text-[12px]">data/schema.json</span>. Inisialisasi akan membuat struktur data awal agar bisa dikelola dari panel ini.</p>
-      <div class="mx-auto mt-5 max-w-md space-y-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-left font-mono text-[11.5px] text-slate-600">
-        <p>${icon('file', 'mr-1.5 inline h-3.5 w-3.5 -translate-y-px text-slate-400')}data/schema.json</p>
-        <p>${icon('file', 'mr-1.5 inline h-3.5 w-3.5 -translate-y-px text-slate-400')}data/profile.json</p>
-        <p>${icon('file', 'mr-1.5 inline h-3.5 w-3.5 -translate-y-px text-slate-400')}data/projects.json</p>
+      <div class="mx-auto mt-5 max-w-md text-left">
+        <label for="starter" class="text-sm font-semibold">Jenis konten awal</label>
+        <select class="input mt-2" id="starter">
+          ${starters.map((p,i)=>`<option value="${i}">${p.label}</option>`).join('')}
+        </select>
+        <p class="mt-3 text-xs text-slate-500">Hanya membuat berkas JSON yang belum ada. Tampilan situs tetap sama.</p>
+        <pre id="starter-files" class="mt-2 rounded-xl bg-slate-50 p-3 text-xs" aria-live="polite"></pre>
       </div>
       <div class="mx-auto mt-4 max-w-md rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-left text-xs font-medium leading-relaxed text-rose-700 ${state.viewError ? '' : 'hidden'}">${escapeHtml(state.viewError || '')}</div>
       <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
@@ -1900,7 +1840,16 @@
     switch (state.viewStatus) {
       case 'loading': renderLoadingView(); break;
       case 'error': renderErrorView(); break;
-      case 'bootstrap': renderBootstrapView(); break;
+      case 'bootstrap': {
+        renderBootstrapView();
+        const select = $('starter');
+        const preview = () => {
+          $('starter-files').textContent = ['data/schema.json', ...starters[select.value].schema.collections.map(c=>c.file)].join('\n');
+        };
+        select.addEventListener('change', preview);
+        preview();
+        break;
+      }
       case 'single': renderSingleView(); break;
       case 'list': renderListView(); break;
       case 'workflow': renderWorkflowView(); break;
@@ -2423,7 +2372,7 @@
     state.activeId = id;
     persistActiveId(id);
     state.activeWorkspace = ws;
-    if (!state.cms) state.cms = new GitCMS(ws);
+    if (!state.cms) state.cms = new Gitara(ws);
     else state.cms.setWorkspace(ws);
     state.schema = null;
     state.activeKey = null;
@@ -2452,13 +2401,14 @@
       log(`Terhubung ke ${repoInfo.full_name || `${ws.owner}/${ws.repo}`}.`, 'success');
       const rawSchema = await state.cms.getJSON('data/schema.json');
       if (seq !== state.connectSeq) return;
-      if (!rawSchema || !Array.isArray(rawSchema.collections) || rawSchema.collections.length === 0) {
+      if (rawSchema === null && !state.cms.shaCache.has('data/schema.json')) {
         state.schema = null;
         state.viewStatus = 'bootstrap';
         state.viewError = null;
         log('data/schema.json tidak ditemukan. Repo perlu diinisialisasi.', 'warn');
       } else {
         state.schema = normalizeSchema(rawSchema);
+        if (!state.schema.collections.length) throw new Error('Periksa collections pada data/schema.json. Skema lama tidak diubah.');
         state.viewStatus = 'idle';
         log(`Schema dimuat: ${state.schema.collections.length} koleksi.`, 'info');
       }
@@ -2550,14 +2500,11 @@
     setButtonBusy(btn, true, 'Menginisialisasi...');
     log('Inisialisasi struktur CMS dimulai...', 'step');
     try {
-      await state.cms.saveJSON('data/schema.json', DEFAULT_SCHEMA, 'chore(cms): init data/schema.json');
-      log('data/schema.json dibuat.', 'success');
-      await state.cms.saveJSON('data/profile.json', DEFAULT_PROFILE, 'chore(cms): init data/profile.json');
-      log('data/profile.json dibuat.', 'success');
-      await state.cms.saveJSON('data/projects.json', DEFAULT_PROJECTS, 'chore(cms): init data/projects.json');
-      log('data/projects.json dibuat.', 'success');
+      const preset = starters[$('starter').value];
+      $('starter').disabled = true;
+      await initialize(state.cms, preset);
       state.bootstrapping = false;
-      state.schema = normalizeSchema(DEFAULT_SCHEMA);
+      state.schema = normalizeSchema(preset.schema);
       state.viewStatus = 'idle';
       renderNav();
       updateSidebar();

@@ -1,16 +1,29 @@
-# portoupdater
+# Gitara CMS
+ 
+[**Buka Gitara Studio**](https://gitaracms.github.io/) · [Kode sumber](https://github.com/gitaracms/gitaracms.github.io)
 
-**Framework & Control Panel statis untuk membangun website portofolio di GitHub Pages secara terstruktur.**
+**Satu panel statis untuk mengelola konten JSON di banyak repositori GitHub.**
 
-`portoupdater.github.io` adalah panel admin berbasis web (tanpa backend) yang berfungsi sebagai *One-to-Many CMS*: satu panel admin dapat mengelola banyak repositori website portofolio statis melalui GitHub REST API. Konten website tidak disimpan di database, melainkan sebagai file JSON di repositori GitHub target, sehingga setiap perubahan langsung menjadi commit dan dapat di-deploy oleh GitHub Pages.
+`Gitara Studio` adalah panel admin berbasis web (tanpa backend) yang berfungsi sebagai *One-to-Many CMS*: satu panel admin dapat mengelola banyak repositori website statis melalui GitHub REST API. Konten website tidak disimpan di database, melainkan sebagai file JSON di repositori GitHub target, sehingga setiap perubahan langsung menjadi commit dan dapat di-deploy oleh GitHub Pages.
 
 ---
 
+## Mulai dengan Gitara
+
+1. Jalankan `npm run dev` dan buka `http://localhost:3000` atau gunakan panel yang di-deploy melalui Pages.
+2. Pilih **Tambah Website Pertama** lalu hubungkan repo dan branch situs. Gunakan token dengan akses hanya ke repo target.
+3. Untuk repo tanpa skema, pilih situs umum, profil perusahaan, blog, katalog produk, restoran, dokumentasi, atau portofolio. Periksa daftar file sebelum inisialisasi.
+4. Untuk situs yang sudah ada, petakan data ke `data/schema.json`. Gunakan panduan migrasi agar tampilan dan animasi lama tetap utuh. Frontend harus membaca berkas JSON tersebut.
+
+Preset di `core/starters.js` hanya membuat data awal. Untuk membuat jenis situs lain cukup definisikan koleksi sendiri. Skema ditulis terakhir setelah data. Setiap file dibuat dalam commit terpisah. Jika koneksi terputus, ulangi dengan preset yang sama. File lama yang bentuknya cocok akan dipakai kembali. Periksa kesesuaian field secara manual.
+
+Jalankan `npm test` untuk menguji preset, kompatibilitas ekspor `GitCMS` dan perlindungan data lama. Impor baru juga dapat memakai `import { Gitara } from './core/git-cms.js'`.
+
 ## Tujuan
 
-- **Menyediakan fondasi terstruktur** untuk membangun website portofolio di GitHub Pages: struktur folder baku, kontrak data (`data/schema.json`), dan mesin baca/tulis data (`core/git-cms.js`).
+- **Menyediakan fondasi terstruktur** untuk membangun website di GitHub Pages: struktur folder baku, kontrak data (`data/schema.json`), dan mesin baca/tulis data (`core/git-cms.js`).
 - **Memisahkan konten dari tampilan**: desain/UI website bebas dibuat sesuai keinginan, sementara konten dikelola lewat file JSON yang tervalidasi skema.
-- **Satu panel untuk banyak website**: satu admin dapat mengelola beberapa repositori portofolio (mis. `nama.github.io`, `porto-desain.github.io`) hanya dengan berpindah *workspace*.
+- **Satu panel untuk banyak website**: satu admin dapat mengelola beberapa repositori situs (mis. `nama.github.io`, `porto-desain.github.io`) hanya dengan berpindah *workspace*.
 - **Tanpa server dan tanpa database**: seluruh operasi admin berjalan di browser menggunakan GitHub REST API dan Fine-Grained Personal Access Token (PAT).
 - **Mengakomodasi konten yang berbeda-beda**: setiap koleksi boleh punya gambar atau tidak, boleh berisi PDF/dokumen, dan boleh berisi galeri banyak gambar. Semua field bersifat opsional.
 
@@ -21,7 +34,7 @@
 ```text
                     +--------------------------------------+
                     |        ADMIN CONTROL PANEL           |
-                    |        portoupdater.github.io        |
+                    |        Gitara Studio        |
                     |                                      |
                     |  - Workspace Manager (One-to-Many)   |
                     |  - Schema-Driven Dynamic Form UI     |
@@ -69,9 +82,9 @@
 
 ---
 
-## Struktur Wajib Repositori Portofolio Target
+## Contoh Struktur Repositori Target
 
-Agar dapat dikelola oleh panel ini, setiap repositori portofolio mengikuti struktur baku berikut:
+Agar dapat dikelola oleh panel ini, setiap repositori situs mengikuti struktur baku berikut:
 
 ```text
 repo-portofolio/
@@ -207,7 +220,7 @@ Pengguna menambahkan workspace (label, owner, repo, branch, `liveUrl`, PAT). Daf
 ### 2. Schema Discovery & Auto-Bootstrap
 
 - Admin membaca `data/schema.json` dari repo target.
-- Jika belum ada (repo baru), panel menampilkan layar **Inisialisasi Repo Baru** yang membuat `data/schema.json`, `data/profile.json`, dan `data/projects.json` standar dalam satu klik.
+- Jika belum ada (repo baru), panel menampilkan layar **Inisialisasi Repo Baru** yang menawarkan pilihan skema dan daftar file yang akan dibuat.
 - Jika ada, navigasi koleksi dan form edit dibangun otomatis dari skema.
 
 ### 3. Operasi Konten (CRUD) & Media
@@ -233,7 +246,7 @@ Website portofolio target mengimpor `core/git-cms.js` dan memanggil `getJSON('da
 
 | Mode | Lokasi | PAT | Sumber Data |
 | --- | --- | --- | --- |
-| Admin | `portoupdater.github.io` | Ya (Fine-Grained) | GitHub Contents API |
+| Admin | `Gitara Studio` | Ya (Fine-Grained) | GitHub Contents API |
 | Public Reader | Website portofolio target | Tidak | File JSON lokal (`./data/...`) |
 
 Method utama:
@@ -251,7 +264,7 @@ Method utama:
 ## Keamanan
 
 - PAT disimpan di `localStorage` browser pengguna dan **tidak pernah dikirim ke server mana pun selain GitHub API**.
-- Gunakan **Fine-Grained PAT** yang dibatasi hanya ke repositori portofolio terkait dengan izin `Contents` dan `Actions` (Read & Write).
+- Gunakan **Fine-Grained PAT** yang dibatasi hanya ke repositori situs terkait dengan izin `Contents` dan `Actions` (Read & Write).
 - Jangan membagikan file **Export Backup JSON** karena berisi PAT.
 - Panel ini adalah aplikasi statis; keamanan akses bergantung pada kerahasiaan PAT dan izin repositori.
 
@@ -363,7 +376,9 @@ Untuk website HTML/CSS/JS murni, ikuti `Panduan lengkap (Jangan dihapus)/panduan
 
 ## Deploy Panel ke GitHub Pages
 
-Push ke branch `main` (atau jalankan workflow secara manual) akan memicu `.github/workflows/deploy-pages.yml` yang meng-upload isi repositori dan men-deploy-nya ke GitHub Pages. Pastikan Pages pada repositori ini diatur menggunakan **GitHub Actions** sebagai sumber deploy.
+Untuk alamat utama `https://<owner>.github.io/`, nama repo harus `<owner>.github.io`. Pada repo proyek, gunakan URL yang dilaporkan oleh job deploy. Aset panel menggunakan jalur relatif. Setelah pindah domain, workspace di localStorage lama tidak berpindah otomatis. Hubungkan kembali workspace di domain baru.
+
+Sumber aktif adalah branch `main` pada folder root. Jika memakai workflow `.github/workflows/deploy-pages.yml`, pilih GitHub Actions sebagai sumber di Settings → Pages.
 
 ---
 
