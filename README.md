@@ -46,7 +46,7 @@ Skema lama tetap menggunakan editor asal. Tambahkan koleksi berikut ke array `co
 
 - `markdown` menyimpan teks Markdown, `richtext` menyimpan HTML. Keduanya didukung dalam objek maupun item daftar. Frontend harus merender format tersebut dan menyaring HTML sebelum ditampilkan.
 - Satu koleksi `single` dapat menunjuk satu berkas `.md`. Studio mempertahankan blok front matter YAML dan mengedit bagian isi. Tidak ada parsing atau eksekusi MDX.
-- Gunakan **Sumber** untuk HTML khusus, gambar, tabel, atau Markdown yang perlu dipertahankan persis. **Pratinjau** menyaring HTML dan tidak memuat gambar eksternal. **Visual** mendukung pemformatan dasar. Mengedit di mode Visual dapat menormalkan Markdown dan menghapus elemen yang tidak didukung. Periksa sumber sebelum menyimpan.
+- Gunakan **Sumber** untuk HTML khusus, gambar, tabel, atau Markdown yang perlu dipertahankan persis. **Visual** terbuka otomatis untuk rich text dan Markdown. Editor menyaring HTML dan tidak memuat gambar eksternal. Preset baru memakai richtext untuk paragraf panjang. Untuk situs lama, ubah textarea menjadi richtext hanya setelah frontend mendukung HTML yang disanitasi. Mengedit di mode Visual dapat menormalkan Markdown dan menghapus elemen yang tidak didukung. Periksa sumber sebelum menyimpan.
 - Untuk membangun ulang bundle editor di checkout, jalankan `npm install` lalu `npm run build:editor`. Lisensi dependensi ada di `EDITOR-LICENSES.txt`.
 
 ### Edit teks pada situs

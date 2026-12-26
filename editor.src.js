@@ -17,8 +17,17 @@ export function mount(root) {
     const page=document.createElement('div');
     page.className='gitara-page input';
     page.role='textbox';
+    page.setAttribute('aria-multiline','true');
     page.setAttribute('aria-label','Editor visual '+source.id);
-    const render=()=>{page.innerHTML=clean(md?marked.parse(source.value,{async:false}):source.value)};
+    const render=()=>{
+      if (!md && !/<[a-z][^>]*>/i.test(source.value)) {
+        page.replaceChildren();
+        source.value.split(/\r?\n/).forEach((line,i)=>{
+          if(i)page.append(document.createElement('br'));
+          page.append(document.createTextNode(line));
+        });
+      } else page.innerHTML=clean(md?marked.parse(source.value,{async:false}):source.value);
+    };
     const button=(label,handler)=>{
       const b=document.createElement('button');
       b.type='button'; b.className='btn btn-secondary'; b.textContent=label;
@@ -37,7 +46,7 @@ export function mount(root) {
       modes.forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===mode)));
       if(!page.hidden)render();
     }
-    for(const mode of ['Sumber','Pratinjau','Visual']) modes.push(button(mode,()=>switchTo(mode)));
+    for(const mode of ['Visual','Sumber']) modes.push(button(mode,()=>switchTo(mode)));
     for(const [label,cmd,arg] of [['Tebal','bold'],['Miring','italic'],['H2','formatBlock','h2'],['Paragraf','formatBlock','p'],['Daftar','insertUnorderedList'],['Nomor','insertOrderedList'],['Urungkan','undo'],['Ulangi','redo']]){
       commands.push(button(label,()=>{page.focus();document.execCommand(cmd,false,arg)}));
     }
@@ -46,11 +55,11 @@ export function mount(root) {
     page.onclick=e=>{if(e.target.closest('a'))e.preventDefault()};
     page.oninput=()=>{
       if(current!=='Visual')return;
-      const html=clean(page.innerHTML);
+      // Chromium wraps lines created with Enter in divs. Keep the paragraph boundaries.
+      const html=clean(page.innerHTML.replace(/<div(?:\s[^>]*)?>/gi,'<p>').replace(/<\/div>/gi,'</p>'));
       source.value=md?converter.turndown(html):html;
       source.dispatchEvent(new Event('input',{bubbles:true}));
     };
-    source.addEventListener('input',()=>{if(current==='Pratinjau')render()});
-    switchTo(md?'Pratinjau':'Visual');
+    switchTo('Visual');
   }
 }

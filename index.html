@@ -110,7 +110,7 @@
   const MAX_FILE_BYTES = 20 * 1024 * 1024;
   const LOG_MAX = 200;
 
-  import { starters, initialize, customPreset } from './core/starters.js';
+  import { starters, initialize, customPreset } from './core/starters.js?v=rich2';
 
   const state = {
     workspaces: [],
@@ -955,7 +955,7 @@
   import {splitMarkdown, joinMarkdown} from './content.js';
   import {attachPreview} from './preview.js';
   function mountEditors(root) {
-    if (root.querySelector('textarea[data-format]')) import('./editor.js').then(m=>m.mount(root)).catch(()=>toast('Editor','Gunakan mode sumber untuk saat ini.','warning'));
+    if (root.querySelector('textarea[data-format]')) import('./editor.js?v=visual2').then(m=>m.mount(root)).catch(()=>toast('Editor','Gunakan mode sumber untuk saat ini.','warning'));
   }
   const FIELD_TYPES = ['markdown','richtext','text', 'textarea', 'image', 'file', 'gallery', 'url', 'tags', 'number'];
   function normalizeSchema(raw) {
