@@ -50,10 +50,10 @@ details{border-bottom:1px solid var(--line);padding:15px 0}details:first-child{p
 <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffda60"/><path d="M22 10a8.5 8.5 0 1 0 2.3 6H16m6-6-5 5" fill="none" stroke="#191a18" stroke-width="3.2"/><circle cx="22" cy="10" r="2.5"/></svg><b>Gitara</b> <span>Studio</span><small>Panduan</small></a><a class="button" href="./">Buka Studio ↗︎</a></div></header>
 <main class="wrap" id="awal">
 <h1>Edit website pertamamu<span>.</span></h1>
-<p>Coba alur Gitara Studio dalam empat langkah. Simulasi ini tidak memerlukan akun atau token.</p>
+<p>Coba alur Gitara Studio dalam lima langkah. Simulasi ini tidak memerlukan akun atau token.</p>
 <section class="tour" aria-label="Simulasi interaktif">
 <div class="steps">
-<div class="n" id="number">Langkah 01 / 04</div><progress aria-label="Kemajuan simulasi" value="1" max="4"></progress>
+<div class="n" id="number">Langkah 01 / 05</div><progress aria-label="Kemajuan simulasi" value="1" max="5"></progress>
 <div aria-live="polite"><h2 id="title">Tambahkan website</h2><p id="desc">Di halaman awal Studio, pilih <strong>Tambah website</strong>. Kalau sudah ada website lain, gunakan tombol <strong>+</strong> di samping pemilih website.</p></div>
 <div class="row"><button id="back" disabled>← Kembali</button><button id="next" class="gold">Lanjut →</button></div>
 </div>
@@ -73,8 +73,9 @@ details{border-bottom:1px solid var(--line);padding:15px 0}details:first-child{p
 <nav aria-label="Isi panduan"><a href="#hubungkan">01 &nbsp; Hubungkan GitHub</a><a href="#konten">02 &nbsp; Kelola konten</a><a href="#pengembang">03 &nbsp; Untuk developer</a><a href="#bantuan">04 &nbsp; Bantuan</a></nav>
 <article id="hubungkan"><div><span class="n">01 / Persiapan</span><h2>Hubungkan GitHub</h2></div><div>
 <ol><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Buat token GitHub ↗︎</a> bertipe <strong>fine-grained</strong>. Pilih pemilik dan batasi akses ke repo website yang ingin kamu kelola. Beri izin <strong>Contents → Read and write</strong>. Tambahkan izin tulis Actions hanya jika ingin menjalankan workflow dari Studio.</li>
-<li>Buka <a href="./">Gitara Studio</a>, pilih <strong>Tambah website</strong>, lalu isi nama website dan token. Pilih pemilik serta nama repo. Misalnya, untuk <code>rani/portofolio</code>, pemiliknya <code>rani</code> dan nama reponya <code>portofolio</code>.</li>
-<li>Isi branch yang menyimpan konten, misalnya <code>main</code>. Jika ingin mengedit langsung di halaman, masukkan URL HTTPS situs tepercaya ke kolom URL website. Pilih <strong>Simpan &amp; Hubungkan</strong>.</li></ol>
+<li>Buka <a href="./">Gitara Studio</a>, pilih <strong>Tambah website</strong>, lalu masukkan token akses pribadi GitHub (PAT) ke kolom <strong>Token GitHub</strong>. Studio langsung memeriksa token. Isi juga nama website untuk mengenalinya di Studio.</li>
+<li>Jika kolomnya kosong, Studio otomatis mengisi pemilik pertama yang ditemukan, lalu memilih <code>pemilik.github.io</code> jika tersedia atau repo pertama yang dapat ditulis. Isian yang sudah ada tetap dipertahankan. Periksa keduanya, terutama setelah mengganti pemilik. Jika perlu, pilih dari daftar atau ketik manual.</li>
+<li>Branch awal adalah <code>main</code>. Sesuaikan bila konten ada di branch lain. Jika ingin mengedit langsung di halaman, masukkan URL HTTPS situs tepercaya ke kolom URL website. Pilih <strong>Simpan &amp; Hubungkan</strong>.</li></ol>
 <p><strong>Jaga kerahasiaan token.</strong> Studio menyimpannya di browser ini. Jangan tempel token ke kode website atau bagikan file backup.</p>
 </div></article>
 <article id="konten"><div><span class="n">02 / Studio</span><h2>Kelola konten</h2></div><div>
@@ -130,8 +131,10 @@ const el=id=>document.getElementById(id);
 document.querySelector('.bar').prepend(document.querySelector('.brand svg').cloneNode(true));
 const tour=[
  [el('title').textContent,el('desc').innerHTML,el('screen').innerHTML],
- ['Hubungkan repo','Di Studio, pilih pemilik, repo dan branch yang menyimpan konten. Di sini semua data sudah disiapkan. Klik <strong>Simpan &amp; Hubungkan</strong> untuk mencoba.',
- '<h3>Hubungkan website</h3><div>Pemilik / Repo<div class="box">rani / portofolio</div></div><div>Branch<div class="box">main</div></div><button class="gold" data-next>Simpan &amp; Hubungkan</button>'],
+ ['Masukkan PAT','Di Studio, masukkan token akses pribadi (PAT) GitHub dan beri nama website. Studio otomatis memeriksa token. Di simulasi ini, pilih <strong>Gunakan PAT contoh</strong>. Jangan masukkan token asli.',
+ '<h3>Hubungkan website</h3><div>Nama website<div class="box">Portofolio</div></div><div>Token GitHub (fine-grained)<div class="box">github_pat_••••••••</div></div><button class="gold" data-next>Gunakan PAT contoh</button>'],
+ ['Periksa isian otomatis','Setelah PAT valid, Studio mengisi pemilik dan repo yang masih kosong jika tersedia. Pastikan tujuannya benar. Branch awal adalah <strong>main</strong>. Sesuaikan bila perlu, lalu pilih <strong>Simpan &amp; Hubungkan</strong>.',
+ '<div class="ok">✓ PAT contoh valid</div><div>Pemilik repositori<div class="box">rani</div></div><div>Nama repositori<div class="box">rani.github.io</div></div><div>Branch<div class="box">main</div></div><button class="gold" data-next>Simpan &amp; Hubungkan</button>'],
  ['Ubah nama profil','Coba ganti nama di kolom <strong>Nama Lengkap</strong>, lalu tekan <strong>Simpan</strong>. Di Studio, menu dan isian mengikuti skema tiap website.',
  '<small>Konten &nbsp; / &nbsp; Profil &amp; Bio</small><h3>Profil &amp; Bio</h3><label>Nama Lengkap<input id="fullname" maxlength="48" autocomplete="off"></label><button class="gold" data-next>Simpan</button>'],
  ['Periksa hasilnya','Nama di halaman contoh mengikuti isianmu. Di Studio, tombol <strong>Simpan</strong> membuat commit di GitHub. Tunggu deployment selesai untuk melihat perubahan di website.',
@@ -143,17 +146,17 @@ function show(i){
  if(field)person=field.value.trim()||'Rani Putri';
  current=i;
  const [title,desc,screen]=tour[i];
- el('number').textContent='Langkah 0'+(i+1)+' / 04';
+ el('number').textContent='Langkah 0'+(i+1)+' / 05';
  document.querySelector('progress').value=i+1;
  el('title').textContent=title;el('desc').innerHTML=desc;el('screen').innerHTML=screen;
- el('site').textContent=i<2?'Ruang kerja':'Portofolio';
+ el('site').textContent=i<3?'Ruang kerja':'Portofolio';
  if(el('fullname'))el('fullname').value=person;
  if(el('result'))el('result').textContent='Halo, saya '+person+'.';
  el('back').disabled=!i;
- el('next').textContent=i===3?'Ulangi ↻':'Lanjut →';
+ el('next').textContent=i===tour.length-1?'Ulangi ↻':'Lanjut →';
 }
 el('back').onclick=()=>show(Math.max(0,current-1));
-el('next').onclick=()=>{if(current===3)person='Rani Putri';show((current+1)%4)};
+el('next').onclick=()=>{if(current===tour.length-1)person='Rani Putri';show((current+1)%tour.length)};
 el('screen').onclick=e=>{if(e.target.closest('[data-next]')){show(current+1);el('screen').querySelector('input,button,a').focus({preventScroll:true})}};
 </script>
 </body>
