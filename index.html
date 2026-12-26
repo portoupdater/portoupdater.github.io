@@ -5,340 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Gitara Studio - kelola banyak situs statis langsung dari repositori GitHub.">
   <title>Gitara Studio · CMS</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    if (window.tailwind) tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #09090d;
-      --surface: #15151d;
-      --surface-2: #1d1d29;
-      --ink: #fafafa;
-      --muted: #a1a1aa;
-      --border: #fafafa;
-      --yellow: #fde047;
-      --pink: #f472b6;
-      --cyan: #22d3ee;
-      --lime: #a3e635;
-      --violet: #a78bfa;
-      --orange: #fb923c;
-      --rose: #fb7185;
-    }
-    * { -webkit-tap-highlight-color: transparent; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      color: var(--ink);
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle, rgba(250, 250, 250, .09) 1px, transparent 1px),
-        radial-gradient(60rem 32rem at 85% -8%, rgba(244, 114, 182, .14), transparent 60%),
-        radial-gradient(48rem 28rem at -10% 10%, rgba(34, 211, 238, .12), transparent 55%);
-      background-size: 26px 26px, auto, auto;
-      background-attachment: fixed;
-      -webkit-font-smoothing: antialiased;
-    }
-    ::selection { background: var(--yellow); color: #000; }
-    *::-webkit-scrollbar { width: 10px; height: 10px; }
-    *::-webkit-scrollbar-track { background: var(--surface); }
-    *::-webkit-scrollbar-thumb { background: #52525b; border: 2px solid var(--surface); border-radius: 999px; }
-    *::-webkit-scrollbar-thumb:hover { background: var(--yellow); }
-
-    /* ---------- Tailwind utility overrides (dark neobrutalism) ---------- */
-    .bg-white, .bg-white\/85, .bg-white\/60 { background-color: var(--surface) !important; }
-    .bg-white\/50 { background-color: rgba(21, 21, 29, .5) !important; }
-    .bg-slate-50, .bg-slate-50\/50, .bg-slate-50\/60, .bg-slate-50\/70, .bg-slate-100 { background-color: var(--surface-2) !important; }
-    .bg-white\/\[0\.06\] { background-color: rgba(250, 250, 250, .09) !important; }
-    .bg-indigo-50 { background-color: rgba(34, 211, 238, .16) !important; }
-    .bg-rose-50 { background-color: rgba(251, 113, 133, .14) !important; }
-    .bg-\[\#0b1220\] { background-color: #050508 !important; }
-    .hover\:bg-slate-50:hover, .hover\:bg-slate-100:hover, .hover\:bg-white\/\[0\.06\]:hover { background-color: var(--surface-2) !important; }
-    .hover\:bg-rose-50:hover { background-color: rgba(251, 113, 133, .16) !important; }
-
-    .text-slate-900, .text-slate-800, .text-slate-700 { color: var(--ink) !important; }
-    .text-slate-600, .text-slate-500, .text-slate-400 { color: var(--muted) !important; }
-    .text-slate-300 { color: #d4d4d8 !important; }
-    .text-indigo-600, .text-indigo-500 { color: var(--yellow) !important; }
-    .text-rose-500, .text-rose-600, .text-rose-700 { color: var(--rose) !important; }
-    .hover\:text-slate-200:hover { color: var(--ink) !important; }
-    .hover\:text-rose-600:hover { color: var(--rose) !important; }
-    .text-white { color: #fafafa !important; }
-
-    .border-slate-100, .border-slate-200, .border-slate-200\/80, .border-slate-300, .border-slate-800\/10 { border-color: var(--border) !important; }
-    .border-rose-200 { border-color: var(--rose) !important; }
-    .border-white\/\[0\.06\] { border-color: rgba(250, 250, 250, .16) !important; }
-    .hover\:border-slate-300:hover { border-color: var(--yellow) !important; }
-    .border-dashed { border-style: dashed !important; }
-
-    /* Cards: thick border + hard offset shadow */
-    .rounded-3xl.border, .rounded-2xl.border {
-      border-width: 2.5px !important;
-      border-radius: 1rem !important;
-      box-shadow: 6px 6px 0 0 var(--yellow) !important;
-    }
-    .rounded-3xl.border.border-rose-200, .rounded-2xl.border.border-rose-200 { box-shadow: 6px 6px 0 0 var(--rose) !important; }
-    .rounded-2xl.border.border-dashed { box-shadow: 4px 4px 0 0 #3f3f46 !important; }
-    .rounded-xl.border { border-width: 2px !important; box-shadow: 3px 3px 0 0 #3f3f46; }
-    .rounded-xl.border.border-rose-200 { box-shadow: 3px 3px 0 0 var(--rose); }
-    /* Activity log panel */
-    section[aria-label="Activity Log"] { box-shadow: 6px 6px 0 0 var(--lime) !important; }
-
-    /* Header */
-    header.sticky {
-      background-color: rgba(9, 9, 13, .92) !important;
-      border-bottom: 3px solid var(--border) !important;
-      backdrop-filter: none !important;
-    }
-
-    /* ---------- Brand mark ---------- */
-    .brand-mark {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 2.35rem; height: 2.35rem; border-radius: .65rem; color: #000; flex-shrink: 0;
-      background: var(--yellow);
-      border: 2px solid var(--border);
-      box-shadow: 3px 3px 0 0 var(--pink);
-    }
-
-    /* ---------- Buttons ---------- */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-      border-radius: .6rem; padding: .625rem .95rem; border: 2px solid var(--border);
-      font-size: .8125rem; font-weight: 700; line-height: 1.1; white-space: nowrap;
-      cursor: pointer; user-select: none;
-      transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, transform .12s ease;
-      box-shadow: 4px 4px 0 0 #3f3f46;
-    }
-    .btn:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 0 var(--shadow-accent, var(--yellow)); }
-    .btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 2px 2px 0 0 var(--shadow-accent, var(--yellow)); }
-    .btn:focus-visible, .icon-btn:focus-visible, .nav-item:focus-visible, .workflow-card:focus-visible, .ws-list-item button:focus-visible {
-      outline: 3px solid var(--cyan); outline-offset: 2px;
-    }
-    .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: 4px 4px 0 0 #3f3f46; transform: none; }
-    .btn-primary { color: #000; background: var(--yellow); border-color: var(--border); --shadow-accent: var(--pink); box-shadow: 4px 4px 0 0 var(--pink); }
-    .btn-primary:hover:not(:disabled) { background: #fef08a; box-shadow: 6px 6px 0 0 var(--pink); }
-    .btn-secondary { color: var(--ink); background: var(--surface-2); border-color: var(--border); --shadow-accent: var(--cyan); }
-    .btn-secondary:hover:not(:disabled) { background: #262636; color: var(--ink); box-shadow: 6px 6px 0 0 var(--cyan); }
-    .btn-ghost { color: var(--muted); background: transparent; border-color: transparent; box-shadow: none; }
-    .btn-ghost:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); transform: none; box-shadow: none; }
-    .btn-ghost:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
-    .btn-danger { color: var(--rose); background: var(--surface-2); border-color: var(--rose); --shadow-accent: var(--rose); }
-    .btn-danger:hover:not(:disabled) { background: rgba(251, 113, 133, .16); box-shadow: 6px 6px 0 0 var(--rose); }
-    .btn-sm { padding: .45rem .7rem; border-radius: .5rem; font-size: .75rem; gap: .35rem; box-shadow: 3px 3px 0 0 #3f3f46; }
-    .btn-sm.btn-primary { box-shadow: 3px 3px 0 0 var(--pink); }
-    .btn-sm.btn-secondary { box-shadow: 3px 3px 0 0 var(--cyan); }
-    .btn-sm.btn-ghost { box-shadow: none; }
-    .btn-lg { padding: .8rem 1.15rem; border-radius: .7rem; font-size: .875rem; }
-    .icon-btn {
-      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-      width: 2.25rem; height: 2.25rem; border-radius: .5rem; color: var(--muted); background: transparent;
-      border: 2px solid transparent;
-      transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .12s ease;
-    }
-    .icon-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); border-color: var(--border); transform: translate(-1px, -1px); }
-    .icon-btn:disabled { opacity: .35; cursor: not-allowed; }
-
-    /* ---------- Form controls ---------- */
-    .input {
-      width: 100%; border-radius: .55rem; border: 2px solid #52525b; background: #0f0f16;
-      padding: .65rem .85rem; font-size: .85rem; color: var(--ink); outline: none;
-      transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
-    }
-    .input::placeholder { color: #71717a; }
-    .input:hover:not(:disabled) { border-color: var(--ink); }
-    .input:focus { border-color: var(--yellow); box-shadow: 4px 4px 0 0 var(--pink); }
-    .input:disabled { background: #101017; color: #71717a; cursor: not-allowed; }
-    .input.input-has-action { padding-right: 2.75rem; }
-    textarea.input { resize: vertical; line-height: 1.65; }
-    .workspace-select { padding-left: 2.45rem; padding-right: 2.2rem; font-weight: 700; color: var(--ink); text-overflow: ellipsis; cursor: pointer; }
-    .workspace-select option { background: var(--surface); color: var(--ink); }
-    .field-icon-btn {
-      position: absolute; right: .35rem; top: 50%; transform: translateY(-50%);
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 2rem; height: 2rem; border-radius: .45rem; color: var(--muted);
-      transition: background-color .15s ease, color .15s ease;
-    }
-    .field-icon-btn:hover { background: var(--surface-2); color: var(--ink); }
-    .label {
-      display: flex; align-items: center; gap: .3rem; margin-bottom: .45rem;
-      font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--yellow);
-    }
-    .field-hint { margin-top: .45rem; font-size: .72rem; line-height: 1.55; color: var(--muted); }
-    .field-group { min-width: 0; }
-    .owner-chip {
-      display: inline-flex; align-items: center; gap: .35rem; border: 2px solid var(--border); border-radius: .45rem;
-      background: var(--surface-2); padding: .22rem .5rem; font-size: .72rem; font-weight: 700; color: var(--ink);
-      cursor: pointer; box-shadow: 2px 2px 0 0 #3f3f46;
-      transition: background-color .15s ease, color .15s ease, transform .12s ease, box-shadow .12s ease;
-    }
-    .owner-chip:hover { background: var(--yellow); color: #000; transform: translate(-1px, -1px); box-shadow: 3px 3px 0 0 var(--pink); }
-    .owner-chip:hover .owner-chip-type { border-color: #000; color: #000; }
-    .owner-chip.is-picked { background: var(--yellow); color: #000; transform: translate(-1px, -1px); box-shadow: 3px 3px 0 0 var(--pink); }
-    .owner-chip.is-picked .owner-chip-type { border-color: #000; color: #000; }
-    .owner-chip-type {
-      border: 1.5px solid #52525b; border-radius: .25rem; padding: 0 .25rem;
-      font-size: .56rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
-    }
-    .owner-chip-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .owner-lookup-loading {
-      display: inline-flex; align-items: center; gap: .4rem; border: 2px solid var(--border); border-radius: .45rem;
-      background: var(--surface-2); padding: .22rem .5rem; font-size: .72rem; font-weight: 600; color: var(--muted);
-    }
-
-    /* ---------- Badges ---------- */
-    .badge {
-      display: inline-flex; align-items: center; gap: .3rem; width: fit-content;
-      border-radius: .35rem; padding: .2rem .55rem; font-size: .68rem; font-weight: 800; line-height: 1.35;
-      white-space: nowrap; border: 2px solid var(--border); color: #000;
-    }
-    .badge-indigo { color: #000; background: var(--cyan); }
-    .badge-green { color: #000; background: var(--lime); }
-    .badge-amber { color: #000; background: var(--yellow); }
-    .badge-rose { color: #000; background: var(--rose); }
-    .badge-slate { color: var(--ink); background: var(--surface-2); }
-    .badge-sky { color: #000; background: #7dd3fc; }
-
-    /* ---------- Shell navigation ---------- */
-    .app-sidebar { display: none; }
-    .mobile-nav { display: none; }
-    @media (min-width: 1024px) { .app-sidebar.is-visible { display: block; } }
-    @media (max-width: 1023.98px) { .mobile-nav.is-visible { display: block; } }
-    .nav-item {
-      display: flex; align-items: center; gap: .65rem; width: 100%;
-      border-radius: .55rem; padding: .62rem .75rem; text-align: left; border: 2px solid transparent;
-      font-size: .8125rem; font-weight: 700; color: var(--muted);
-      transition: background-color .15s ease, color .15s ease, transform .12s ease, box-shadow .15s ease;
-    }
-    .nav-item:hover { background: var(--surface-2); color: var(--ink); }
-    .nav-item.is-active {
-      background: var(--yellow); color: #000; border-color: var(--border);
-      box-shadow: 3px 3px 0 0 var(--pink); transform: translate(-1px, -1px);
-    }
-    .nav-item .nav-icon { display: inline-flex; flex-shrink: 0; }
-    .nav-item .nav-label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .mobile-nav .nav-item {
-      width: auto; flex-shrink: 0; padding: .5rem .85rem; border: 2px solid var(--border); background: var(--surface);
-      white-space: nowrap; border-radius: .55rem; box-shadow: 3px 3px 0 0 #3f3f46;
-    }
-    .mobile-nav .nav-item .nav-label { flex: none; }
-    .mobile-nav .nav-item.is-active { background: var(--yellow); color: #000; box-shadow: 3px 3px 0 0 var(--pink); }
-
-    /* ---------- Dark Activity Log ---------- */
-    .log-entry {
-      display: grid; grid-template-columns: 62px 40px minmax(0, 1fr); gap: .55rem;
-      align-items: start; padding: .18rem 0; animation: logIn .18s ease-out;
-    }
-    .log-time { color: #71717a; font-size: .68rem; padding-top: .1rem; }
-    .log-tag {
-      display: inline-flex; justify-content: center; border-radius: .25rem; padding: .05rem .3rem;
-      font-size: .62rem; font-weight: 800; letter-spacing: .04em; margin-top: .05rem;
-    }
-    .log-msg { color: #e4e4e7; overflow-wrap: anywhere; }
-    .log-detail { grid-column: 3; color: #a1a1aa; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .log-info .log-tag { color: #000; background: var(--cyan); }
-    .log-step .log-tag { color: #000; background: var(--violet); }
-    .log-step .log-msg { color: #ede9fe; }
-    .log-success .log-tag { color: #000; background: var(--lime); }
-    .log-success .log-msg { color: #ecfccb; }
-    .log-warn .log-tag { color: #000; background: var(--yellow); }
-    .log-warn .log-msg { color: #fef9c3; }
-    .log-error .log-tag { color: #000; background: var(--rose); }
-    .log-error .log-msg { color: #ffe4e6; }
-    @keyframes logIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* ---------- Toasts ---------- */
-    .toast {
-      pointer-events: auto; display: flex; align-items: flex-start; gap: .7rem; width: 100%;
-      border-radius: .8rem; border: 2.5px solid var(--border); background: var(--surface); padding: .85rem .9rem;
-      box-shadow: 6px 6px 0 0 var(--yellow); animation: toastIn .22s ease-out;
-    }
-    .toast.toast-leaving { animation: toastOut .18s ease-in forwards; }
-    .toast-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 2rem; height: 2rem; border-radius: .5rem; border: 2px solid var(--border); color: #000; }
-    .toast-success { box-shadow: 6px 6px 0 0 var(--lime); }
-    .toast-success .toast-icon { background: var(--lime); }
-    .toast-error { box-shadow: 6px 6px 0 0 var(--rose); }
-    .toast-error .toast-icon { background: var(--rose); }
-    .toast-warning { box-shadow: 6px 6px 0 0 var(--yellow); }
-    .toast-warning .toast-icon { background: var(--yellow); }
-    .toast-info { box-shadow: 6px 6px 0 0 var(--cyan); }
-    .toast-info .toast-icon { background: var(--cyan); }
-    .toast .icon-btn { width: 1.75rem; height: 1.75rem; }
-    @keyframes toastIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    @keyframes toastOut { to { opacity: 0; transform: translateY(6px) scale(.98); } }
-
-    /* ---------- Dialogs ---------- */
-    .modal-dialog {
-      margin: auto; padding: 0; border: 3px solid var(--border); border-radius: 1rem; background: var(--surface); color: var(--ink);
-      box-shadow: 10px 10px 0 0 var(--yellow); overflow: hidden;
-      width: min(720px, calc(100vw - 1.5rem)); max-width: none; max-height: calc(100vh - 2rem);
-    }
-    .modal-dialog.workspace-dialog { width: min(980px, calc(100vw - 1.5rem)); }
-    .modal-dialog::backdrop { background: rgba(0, 0, 0, .72); backdrop-filter: blur(4px); }
-    .dialog-shell { display: flex; flex-direction: column; max-height: calc(100vh - 2rem); min-height: 0; }
-
-    /* ---------- Workspace list ---------- */
-    .ws-list-item {
-      display: flex; align-items: center; gap: .4rem; border-radius: .6rem;
-      border: 2px solid transparent; padding: .6rem .55rem .6rem .75rem;
-      transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
-    }
-    .ws-list-item:hover { background: var(--surface-2); border-color: #52525b; }
-    .ws-list-item.is-active { background: var(--surface-2); border-color: var(--yellow); box-shadow: 3px 3px 0 0 var(--yellow); }
-
-    /* ---------- Image inputs & previews ---------- */
-    .image-preview {
-      position: relative; width: 100%; height: 9rem; flex-shrink: 0; overflow: hidden;
-      border-radius: .6rem; border: 2px solid var(--border); background: #0f0f16;
-      box-shadow: 4px 4px 0 0 #3f3f46;
-    }
-    @media (min-width: 640px) { .image-preview { width: 10.5rem; } }
-
-    /* ---------- Workflow cards ---------- */
-    .workflow-card {
-      display: flex; width: 100%; align-items: center; gap: .75rem; text-align: left;
-      border-radius: .7rem; border: 2px solid var(--border); background: var(--surface-2); padding: .75rem .8rem;
-      box-shadow: 4px 4px 0 0 #3f3f46;
-      transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease, transform .12s ease;
-    }
-    .workflow-card:hover { background: #262636; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 var(--cyan); }
-    .workflow-card.is-active { background: var(--yellow); color: #000; box-shadow: 5px 5px 0 0 var(--pink); transform: translate(-1px, -1px); }
-    .workflow-card .workflow-icon { background: var(--surface); color: var(--ink); border: 2px solid var(--border); transition: background-color .15s ease, color .15s ease; }
-    .workflow-card.is-active .workflow-icon { background: #000; color: var(--yellow); border-color: #000; }
-    .workflow-card.is-active .text-slate-900 { color: #000 !important; }
-    .workflow-card.is-active .text-slate-500 { color: #27272a !important; }
-    .workflow-card.is-active .badge-slate { background: #000; color: var(--yellow); }
-
-    /* ---------- Utility ---------- */
-    .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .skeleton {
-      background: linear-gradient(90deg, #1d1d29 25%, #2a2a3a 37%, #1d1d29 63%);
-      background-size: 400% 100%; animation: shimmer 1.4s ease infinite;
-    }
-    @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
-    .spin-slow { animation: spin 1s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-      .gitara-page {height:auto;min-height:12rem;max-height:32rem;overflow:auto;line-height:1.65;overflow-wrap:anywhere}
-    .gitara-page :is(h1,h2,h3,h4,h5,h6){font-weight:750;font-size:1.2em;margin:.6em 0}
-    .gitara-page h1{font-size:1.7em}.gitara-page h2{font-size:1.4em}
-    .gitara-page p{margin:.6em 0}.gitara-page ul{list-style:disc}.gitara-page ol{list-style:decimal}
-    .gitara-page :is(ol,ul){padding-left:1.5em}.gitara-page pre{white-space:pre-wrap;background:#f1f5f9;padding:.8em}
-    .gitara-page blockquote{border-left:3px solid #818cf8;padding-left:1em}
-    .gitara-page a{color:#4338ca;text-decoration:underline}
-    .field-group [hidden]{display:none!important}.field-group button[aria-pressed=true]{background:#4338ca;color:white}
-  </style>
+  <link rel="stylesheet" href="./utilities.css">
+  <link rel="stylesheet" href="./studio.css">
 </head>
 <body class="min-h-screen font-sans antialiased">
 <!-- Icon symbols -->
@@ -374,89 +42,53 @@
   <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 8.3-8.3M17 5l3 3M14 8l3 3"/></symbol>
 </svg>
 
-<!-- Top Header -->
-<header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
-  <div class="mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
-    <div class="mr-1 flex items-center gap-2.5">
-      <span class="brand-mark"><svg class="h-5 w-5" aria-hidden="true"><use href="#i-layers"></use></svg></span>
-      <span class="leading-tight">
-        <span class="block text-[15px] font-extrabold tracking-tight text-slate-900">Gitara Studio</span>
-        <span class="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 sm:block">Control Panel</span>
-      </span>
+<header class="topbar">
+  <div class="rail">
+    <div class="wordmark"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffda60"/><path d="M22 10a8.5 8.5 0 1 0 2.3 6H16m6-6-5 5" fill="none" stroke="#191a18" stroke-width="3.2"/><circle cx="22" cy="10" r="2.5"/></svg>Gitara <span>Studio</span></div>
+    <div class="switcher">
+      <select id="workspace-select" class="input" aria-label="Pilih website"></select>
+      <button id="btn-manage-workspace" class="icon-btn" title="Kelola website" aria-label="Kelola website"><svg width="18" height="18"><use href="#i-sliders"/></svg></button>
+      <button id="btn-add-workspace" class="icon-btn" title="Tambah website" aria-label="Tambah website"><svg width="19" height="19"><use href="#i-plus"/></svg></button>
     </div>
-
-    <div class="order-3 flex w-full min-w-0 items-center gap-2 lg:order-none lg:ml-4 lg:w-auto lg:max-w-[540px] lg:flex-1">
-      <div class="relative min-w-0 flex-1">
-        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><svg class="h-4 w-4" aria-hidden="true"><use href="#i-globe"></use></svg></span>
-        <select id="workspace-select" class="input workspace-select" aria-label="Pilih workspace website"></select>
-        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><svg class="h-4 w-4" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span>
-      </div>
-      <button id="btn-manage-workspace" type="button" class="btn btn-secondary" title="Kelola website" aria-label="Kelola website">
-        <svg class="h-4 w-4" aria-hidden="true"><use href="#i-sliders"></use></svg><span class="hidden xl:inline">Kelola</span>
-      </button>
-      <button id="btn-add-workspace" type="button" class="btn btn-primary" title="Tambah website" aria-label="Tambah website">
-        <svg class="h-4 w-4" aria-hidden="true"><use href="#i-plus"></use></svg><span class="hidden sm:inline">Tambah Website</span><span class="sm:hidden">Tambah</span>
-      </button>
-    </div>
-
-    <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
-      <button id="btn-export" type="button" class="btn btn-secondary" title="Export Backup JSON" aria-label="Export Backup JSON">
-        <svg class="h-4 w-4" aria-hidden="true"><use href="#i-download"></use></svg><span class="hidden xl:inline">Export</span>
-      </button>
-      <button id="btn-import" type="button" class="btn btn-secondary" title="Import Backup JSON" aria-label="Import Backup JSON">
-        <svg class="h-4 w-4" aria-hidden="true"><use href="#i-upload"></use></svg><span class="hidden xl:inline">Import</span>
-      </button>
-      <input id="import-file" type="file" accept="application/json,.json" class="hidden">
+    <div class="tools">
+      <a class="manual" target="_blank" rel="noopener" href="https://github.com/gitaracms/gitaracms.github.io#readme">Panduan <svg width="15" height="15"><use href="#i-external"/></svg></a>
+      <details id="backup"><summary>Backup <svg width="16" height="16"><use href="#i-chevron-down"/></svg></summary>
+        <div class="tip-menu">
+          <button id="btn-export"><svg width="17" height="17"><use href="#i-download"/></svg>Ekspor JSON</button>
+          <button id="btn-import"><svg width="17" height="17"><use href="#i-upload"/></svg>Impor JSON</button>
+          <p>Backup berisi token akses. Simpan di tempat aman.</p>
+        </div>
+      </details>
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
     </div>
   </div>
 </header>
 
 <!-- App Shell -->
-<div class="mx-auto flex w-full max-w-[1600px] items-start gap-6 px-4 pb-12 pt-6 sm:px-6 lg:px-8">
-  <aside id="sidebar" class="app-sidebar w-60 shrink-0" aria-label="Navigasi koleksi">
-    <div class="sticky top-[86px] space-y-4">
-      <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-        <div class="px-2 pb-2 pt-1.5">
-          <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Workspace aktif</p>
-          <p id="side-ws-label" class="mt-1 truncate text-sm font-bold text-slate-900"></p>
-          <p id="side-ws-repo" class="mt-0.5 truncate font-mono text-[11px] text-slate-500"></p>
-          <span class="badge badge-indigo mt-2"><svg class="h-3 w-3" aria-hidden="true"><use href="#i-branch"></use></svg><span id="side-ws-branch">main</span></span>
-        </div>
-        <div class="my-2 h-px bg-slate-100"></div>
-        <p class="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Konten</p>
-        <nav id="nav-collections" class="space-y-1"></nav>
-        <div class="my-2 h-px bg-slate-100"></div>
-        <p class="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Otomasi</p>
-        <button id="nav-workflow" type="button" class="nav-item" data-key="__workflow__">
-          <span class="nav-icon"><svg class="h-[18px] w-[18px]" aria-hidden="true"><use href="#i-zap"></use></svg></span><span class="nav-label">Deploy &amp; Workflow</span>
-        </button>
-      </div>
-      <div class="rounded-2xl border border-slate-200 bg-white/60 p-4 text-[11.5px] leading-relaxed text-slate-500">
-        <div class="flex items-center gap-2 font-bold text-slate-700"><svg class="h-4 w-4 text-indigo-500" aria-hidden="true"><use href="#i-info"></use></svg>Catatan</div>
-        <p class="mt-1.5">Setiap simpan berarti commit ke repo target. Preview gambar memakai Live URL workspace, dengan fallback ke GitHub Raw.</p>
-      </div>
+<div class="shell">
+  <aside id="sidebar" class="app-sidebar" aria-label="Navigasi koleksi">
+    <div class="site-summary"><strong id="side-ws-label"></strong><div id="side-ws-repo"></div>
+      <div class="branch"><svg width="15" height="15"><use href="#i-branch"/></svg><span id="side-ws-branch"></span></div>
     </div>
+    <h2 class="kicker">Konten</h2>
+    <nav id="nav-collections"></nav>
+    <h2 class="kicker">Otomasi</h2>
+    <button id="nav-workflow" type="button" class="nav-item" data-key="__workflow__">
+      <svg width="18" height="18"><use href="#i-zap"/></svg>Deploy &amp; Workflow
+    </button>
   </aside>
-
   <main class="min-w-0 flex-1">
-    <div id="mobile-nav" class="mobile-nav mb-5" aria-label="Navigasi koleksi"></div>
+    <button id="open-nav" class="btn btn-secondary" aria-haspopup="dialog"><svg width="18" height="18"><use href="#i-layers"/></svg><span id="current-nav"></span><svg width="16" height="16"><use href="#i-chevron-down"/></svg></button>
+    <dialog id="collection-sheet" class="modal-dialog" aria-label="Pilih koleksi">
+      <div class="sheet-top"><b>Pilih koleksi</b><button class="icon-btn" aria-label="Tutup navigasi" id="close-nav"><svg width="20" height="20"><use href="#i-x"/></svg></button></div>
+      <nav id="mobile-nav" aria-label="Navigasi koleksi"></nav>
+    </dialog>
     <div id="view-root"></div>
 
-    <!-- Activity Log -->
-    <section class="mt-7 overflow-hidden rounded-2xl border border-slate-800/10 bg-[#0b1220] text-slate-300 shadow-xl shadow-slate-900/10" aria-label="Activity Log">
-      <div class="flex items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3">
-        <div class="flex min-w-0 items-center gap-2.5">
-          <span class="relative flex h-2 w-2 shrink-0">
-            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
-            <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
-          </span>
-          <h2 class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-300">Activity Log</h2>
-          <span id="log-count" class="rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] font-medium text-slate-400">0 aktivitas</span>
-        </div>
-        <button id="log-clear" type="button" class="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-400 transition hover:bg-white/[0.06] hover:text-slate-200">Bersihkan</button>
-      </div>
-      <div id="log-body" class="h-[250px] overflow-y-auto px-4 py-3 font-mono text-[11.5px] leading-5" role="log" aria-live="polite"></div>
-    </section>
+    <details class="activity"><summary>Aktivitas <span id="log-count">0 aktivitas</span><svg width="16" height="16"><use href="#i-chevron-down"/></svg></summary>
+      <div id="log-body" class="font-mono" role="log" aria-live="polite"></div>
+      <button id="log-clear" class="btn btn-ghost">Bersihkan log</button>
+    </details>
   </main>
 </div>
 
@@ -689,6 +321,7 @@
     } catch { /* localStorage tidak tersedia */ }
   }
   function renderHeaderControls() {
+    document.body.classList.toggle('no-sites', !state.workspaces.length);
     const select = $('workspace-select');
     if (!select) return;
     select.replaceChildren();
@@ -959,7 +592,7 @@
     box.classList.remove('hidden');
   }
   function focusWsForm() {
-    setTimeout(() => { const input = $('ws-label'); if (input) input.focus(); }, 40);
+    setTimeout(() => { const input = $('ws-label'); if (input && innerWidth>=768) input.focus(); }, 40);
   }
   function openWorkspaceModal({ editingId = null } = {}) {
     const dialog = $('workspace-dialog');
@@ -982,6 +615,7 @@
   function renderWorkspaceModal() {
     const dialog = $('workspace-dialog');
     if (!dialog) return;
+    dialog.classList.toggle('first-site',!state.workspaces.length);
     const editing = wsModal.editingId ? state.workspaces.find((w) => w.id === wsModal.editingId) || null : null;
     const isEdit = Boolean(editing);
     const ws = editing || { label: '', owner: '', repo: '', branch: 'main', liveUrl: '', pat: '' };
@@ -1005,8 +639,8 @@
         <div class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600">Workspace</p>
-            <h2 class="mt-1 text-lg font-extrabold tracking-tight text-slate-900">Tambah / Kelola Website</h2>
-            <p class="mt-0.5 text-xs leading-relaxed text-slate-500">Setiap website memakai repositori dan Fine-Grained PAT sendiri.</p>
+            <h2 class="mt-1 text-lg font-extrabold tracking-tight text-slate-900">${isEdit ? 'Kelola website' : 'Hubungkan website'}</h2>
+            <p class="mt-0.5 text-xs leading-relaxed text-slate-500">Masukkan nama website dan akses ke repositori GitHub.</p>
           </div>
           <button type="button" id="ws-close" class="icon-btn" aria-label="Tutup">${icon('x', 'h-5 w-5')}</button>
         </div>
@@ -1029,19 +663,27 @@
             <form id="ws-form" class="flex min-h-0 flex-1 flex-col" autocomplete="off">
               <div class="flex-1 space-y-4 px-5 py-4 sm:px-6 lg:min-h-0 lg:overflow-y-auto">
                 <div>
-                  <label class="label" for="ws-label">Nama Label Website <span class="text-rose-500">*</span></label>
+                  <label class="label" for="ws-label">Nama website <span class="text-rose-500">*</span></label>
                   <input id="ws-label" type="text" class="input" value="${escapeHtml(ws.label)}" placeholder="Situs Saya" maxlength="80" required>
+                </div>
+                <div>
+                  <label class="label" for="ws-pat">Token GitHub (fine-grained) <span class="text-rose-500">*</span></label>
+                  <div class="relative">
+                    <input id="ws-pat" type="password" class="input input-has-action" value="${escapeHtml(ws.pat)}" placeholder="github_pat_..." required autocomplete="new-password" spellcheck="false">
+                    <button type="button" id="ws-pat-toggle" class="field-icon-btn" title="Tampilkan PAT" aria-label="Tampilkan PAT">${icon('eye', 'h-4 w-4')}</button>
+                  </div>
+                  <p class="field-hint"><a class="doclink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Buat token</a> dengan izin baca dan tulis untuk Contents. Tambahkan izin Actions untuk workflow. Token disimpan di browser ini.</p>
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label class="label" for="ws-owner">Target GitHub Owner <span class="text-rose-500">*</span></label>
+                    <label class="label" for="ws-owner">Pemilik repositori <span class="text-rose-500">*</span></label>
                     <input id="ws-owner" type="text" class="input" list="ws-owner-list" value="${escapeHtml(ws.owner)}" placeholder="username" required spellcheck="false" autocapitalize="none">
                     <datalist id="ws-owner-list"></datalist>
                     <div id="ws-owner-options" class="mt-2 flex flex-wrap gap-1.5"></div>
                     <p id="ws-owner-status" class="field-hint"></p>
                   </div>
                   <div>
-                    <label class="label" for="ws-repo">Target Nama Repo <span class="text-rose-500">*</span></label>
+                    <label class="label" for="ws-repo">Nama repositori <span class="text-rose-500">*</span></label>
                     <input id="ws-repo" type="text" class="input" list="ws-repo-list" value="${escapeHtml(ws.repo)}" placeholder="username.github.io" required spellcheck="false" autocapitalize="none">
                     <datalist id="ws-repo-list"></datalist>
                     <div id="ws-repo-options" class="mt-2 flex flex-wrap gap-1.5"></div>
@@ -1054,17 +696,9 @@
                     <input id="ws-branch" type="text" class="input" value="${escapeHtml(ws.branch || 'main')}" placeholder="main" spellcheck="false" autocapitalize="none">
                   </div>
                   <div>
-                    <label class="label" for="ws-live">Live Website URL</label>
+                    <label class="label" for="ws-live">URL website (opsional)</label>
                     <input id="ws-live" type="url" class="input" value="${escapeHtml(ws.liveUrl)}" placeholder="https://username.github.io" spellcheck="false" autocapitalize="none">
                   </div>
-                </div>
-                <div>
-                  <label class="label" for="ws-pat">Fine-Grained PAT <span class="text-rose-500">*</span></label>
-                  <div class="relative">
-                    <input id="ws-pat" type="password" class="input input-has-action" value="${escapeHtml(ws.pat)}" placeholder="github_pat_..." required autocomplete="new-password" spellcheck="false">
-                    <button type="button" id="ws-pat-toggle" class="field-icon-btn" title="Tampilkan PAT" aria-label="Tampilkan PAT">${icon('eye', 'h-4 w-4')}</button>
-                  </div>
-                  <p class="field-hint">Butuh izin <span class="font-semibold text-slate-500">Contents</span> dan <span class="font-semibold text-slate-500">Actions</span> (Read &amp; Write) pada repo target. Token disimpan di localStorage browser ini.</p>
                 </div>
                 <p class="rounded-xl bg-slate-50 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-500">${icon('info', 'mr-1 inline h-3.5 w-3.5 -translate-y-px text-slate-400')}Live URL dipakai untuk preview gambar lintas domain. Jika kosong atau belum ter-deploy, preview memakai GitHub Raw.</p>
               </div>
@@ -1166,10 +800,10 @@
     const branch = $('ws-branch').value.trim() || 'main';
     const liveUrl = normalizeHttpUrl($('ws-live').value);
     const pat = $('ws-pat').value.trim();
-    if (!isValidOwner(owner)) return showWorkspaceFormError('Target GitHub Owner tidak valid. Gunakan huruf, angka, atau tanda hubung.');
+    if (!isValidOwner(owner)) return showWorkspaceFormError('Pemilik repositori tidak valid. Gunakan huruf, angka, atau tanda hubung.');
     if (!isValidRepo(repo)) return showWorkspaceFormError('Target nama repo tidak valid. Gunakan huruf, angka, titik, garis bawah, atau tanda hubung.');
     if (!isValidBranch(branch)) return showWorkspaceFormError('Nama branch tidak valid. Contoh yang benar: main atau feature/konten.');
-    if (liveUrl === null) return showWorkspaceFormError('Live Website URL harus diawali http:// atau https://, atau kosongkan.');
+    if (liveUrl === null) return showWorkspaceFormError('URL website (opsional) harus diawali http:// atau https://, atau kosongkan.');
     if (!pat) return showWorkspaceFormError('Fine-Grained PAT wajib diisi.');
 
     const willSwitch = !isEdit || editing.id === state.activeId;
@@ -1360,7 +994,7 @@
     });
     return { version: (raw && raw.version) || '1.0', collections };
   }
-  function collectionIcon(col) { return col.type === 'single' ? 'user' : 'layers'; }
+  function collectionIcon(col) { return col.type === 'single' ? 'file' : 'layers'; }
   function formatBytes(bytes) {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -1383,8 +1017,12 @@
     return btn;
   }
   function renderNavActive() {
+    const label = state.schema?.collections.find(c=>c.key===state.activeKey)?.label;
+    $('current-nav').textContent = label || (state.activeKey===WORKFLOW_KEY?'Deploy & Workflow':'Pilih koleksi');
     document.querySelectorAll('.nav-item[data-key]').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.key === state.activeKey);
+      if(btn.dataset.key===state.activeKey)btn.setAttribute('aria-current','page');
+      else btn.removeAttribute('aria-current');
     });
   }
   function renderNav() {
@@ -1405,7 +1043,7 @@
     }
     const sidebar = $('sidebar');
     if (sidebar) sidebar.classList.toggle('is-visible', hasSchema);
-    if (mobile) mobile.classList.toggle('is-visible', hasSchema);
+    $('open-nav').classList.toggle('available',hasSchema);
     renderNavActive();
   }
   function updateSidebar() {
@@ -1597,8 +1235,8 @@
     const folder = wrapper.dataset.folder || 'assets/uploads';
     const accept = wrapper.dataset.accept || '';
     if (kind === 'image') {
-      if (!file.type.startsWith('image/')) {
-        toast('File tidak didukung', 'Pilih file gambar (PNG, JPG, WebP, atau GIF).', 'warning');
+      if (!file.type.startsWith('image/') || !matchesAccept(file,accept)) {
+        toast('File tidak didukung', `Format gambar yang diterima: ${accept}.`, 'warning');
         log(`Upload dibatalkan: ${file.name} bukan file gambar.`, 'warn');
         return;
       }
@@ -1633,7 +1271,7 @@
     if (wrapper.closest('[data-editor="single"]')) markDirty();
     const label = kind === 'image' ? 'Gambar' : 'File';
     log(`${label} dipilih: ${file.name} (${formatBytes(file.size)}). Diunggah saat klik Simpan Perubahan.`, 'info');
-    toast(`${label} siap disimpan`, 'Klik Simpan Perubahan untuk mengunggah ke repo.', 'info', 3200);
+    toast(`${label} siap disimpan`, 'Klik Simpan untuk mengunggah ke repo.', 'info', 3200);
   }
   function handleGallerySelect(fileInput) {
     const files = Array.from(fileInput.files || []);
@@ -1650,7 +1288,7 @@
     let added = 0;
     let skipped = 0;
     files.forEach((file, idx) => {
-      if (!file.type.startsWith('image/') || file.size > MAX_IMAGE_BYTES) { skipped += 1; return; }
+      if (!file.type.startsWith('image/') || !matchesAccept(file,wrapper.dataset.accept) || file.size > MAX_IMAGE_BYTES) { skipped += 1; return; }
       const safeName = `${Date.now()}-${idx}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
       const path = `${folder}/${safeName}`;
       let url = '';
@@ -1660,12 +1298,12 @@
       added += 1;
     });
     if (!added) {
-      toast('Gambar tidak didukung', 'Pilih gambar PNG, JPG, WebP, atau GIF maks. 5 MB per file.', 'warning');
+      toast('Gambar tidak didukung', `Pilih gambar ${wrapper.dataset.accept}, maks. 5 MB per file.`, 'warning');
       return;
     }
     writeGalleryPaths(wrapper, paths, { dirty: true });
     log(`${added} gambar dipilih${skipped ? `, ${skipped} dilewati` : ''}. Diunggah saat klik Simpan Perubahan.`, 'info');
-    toast('Gambar siap disimpan', 'Klik Simpan Perubahan untuk mengunggah ke repo.', 'info', 3200);
+    toast('Gambar siap disimpan', 'Klik Simpan untuk mengunggah ke repo.', 'info', 3200);
   }
 
   /* ---------- Dynamic field rendering ---------- */
@@ -1678,18 +1316,18 @@
     const folder = field.folder || 'assets/uploads';
     if (field.type === 'image') {
       const path = value == null ? '' : String(value);
-      return `<div class="${wrapClass}" data-media-field data-media-kind="image" data-folder="${escapeHtml(folder)}" data-image-field="${key}">
+      return `<div class="${wrapClass}" data-media-field data-media-kind="image" data-accept="${escapeHtml(field.accept||'image/*')}" data-folder="${escapeHtml(folder)}" data-image-field="${key}">
         <span class="label">${label}</span>
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
           <div class="image-preview" data-img-preview>${renderImagePreviewHtml(path)}</div>
           <div class="min-w-0 flex-1 space-y-2">
             <input type="hidden" data-field="${key}" value="${escapeHtml(path)}">
-            <input type="file" accept="image/*" class="hidden" data-media-file="${key}">
+            <input type="file" accept="${escapeHtml(field.accept||'image/*')}" class="hidden" data-media-file="${key}">
             <div class="flex flex-wrap gap-2">
               <button type="button" class="btn btn-secondary btn-sm" data-media-pick>${icon('upload', 'h-3.5 w-3.5')}<span>Unggah Gambar</span></button>
               <button type="button" class="btn btn-ghost btn-sm" data-media-clear>${icon('trash', 'h-3.5 w-3.5')}<span>Hapus</span></button>
             </div>
-            <p class="field-hint">Opsional. PNG, JPG, WebP, atau GIF maks. 5 MB. File diunggah ke <span class="font-mono">${escapeHtml(folder)}/</span> saat klik Simpan Perubahan.</p>
+            <p class="field-hint">${escapeHtml(field.accept || "Gambar")} · Maks. 5 MB. Tujuan <span class="font-mono">${escapeHtml(folder)}/</span> saat klik Simpan Perubahan.</p>
           </div>
         </div>
       </div>`;
@@ -1697,29 +1335,30 @@
     if (field.type === 'file') {
       const path = value == null ? '' : String(value);
       const accept = field.accept || '.pdf,application/pdf';
+      const pdfOnly = accept.toLowerCase().split(',').every(v=>['application/pdf','.pdf'].includes(v.trim()));
       return `<div class="${wrapClass}" data-media-field data-media-kind="file" data-folder="${escapeHtml(folder)}" data-accept="${escapeHtml(accept)}">
         <span class="label">${label}</span>
         <input type="hidden" data-field="${key}" value="${escapeHtml(path)}">
         <input type="file" accept="${escapeHtml(accept)}" class="hidden" data-media-file="${key}">
         <div data-file-preview>${renderFilePreviewHtml(path)}</div>
         <div class="mt-2 flex flex-wrap gap-2">
-          <button type="button" class="btn btn-secondary btn-sm" data-media-pick>${icon('upload', 'h-3.5 w-3.5')}<span>Unggah File</span></button>
+          <button type="button" class="btn btn-secondary btn-sm" data-media-pick>${icon('upload', 'h-3.5 w-3.5')}<span>${pdfOnly?'Unggah PDF':'Unggah file'}</span></button>
           <button type="button" class="btn btn-ghost btn-sm" data-media-clear>${icon('trash', 'h-3.5 w-3.5')}<span>Hapus</span></button>
         </div>
-        <p class="field-hint">Opsional. Tipe <span class="font-mono">${escapeHtml(accept)}</span>, maks. 20 MB. File diunggah ke <span class="font-mono">${escapeHtml(folder)}/</span> saat klik Simpan Perubahan.</p>
+        <p class="field-hint">${pdfOnly?'PDF':escapeHtml(accept)} · Maks. 20 MB. File diunggah saat perubahan disimpan.</p>
       </div>`;
     }
     if (field.type === 'gallery') {
       const paths = Array.isArray(value) ? value.map((v) => String(v)).filter(Boolean) : [];
-      return `<div class="${wrapClass}" data-gallery-field data-folder="${escapeHtml(folder)}">
+      return `<div class="${wrapClass}" data-gallery-field data-accept="${escapeHtml(field.accept||'image/*')}" data-folder="${escapeHtml(folder)}">
         <span class="label">${label}</span>
         <input type="hidden" data-field="${key}" value="${escapeHtml(JSON.stringify(paths))}">
-        <input type="file" accept="image/*" multiple class="hidden" data-media-file="${key}">
+        <input type="file" accept="${escapeHtml(field.accept||'image/*')}" multiple class="hidden" data-media-file="${key}">
         <div class="flex flex-wrap gap-2" data-gallery-grid>${renderGalleryGridHtml(paths)}</div>
         <div class="mt-2 flex flex-wrap gap-2">
           <button type="button" class="btn btn-secondary btn-sm" data-media-pick>${icon('upload', 'h-3.5 w-3.5')}<span>Tambah Gambar</span></button>
         </div>
-        <p class="field-hint">Opsional. Pilih satu atau beberapa gambar (PNG, JPG, WebP, GIF maks. 5 MB per file). File diunggah ke <span class="font-mono">${escapeHtml(folder)}/</span> saat klik Simpan Perubahan.</p>
+        <p class="field-hint">${escapeHtml(field.accept || "Gambar")} · Maks. 5 MB per file. Tujuan <span class="font-mono">${escapeHtml(folder)}/</span> saat klik Simpan Perubahan.</p>
       </div>`;
     }
     let str = '';
@@ -1803,15 +1442,37 @@
   function renderEmptyView() {
     const root = $('view-root');
     if (!root) return;
-    root.innerHTML = `<section class="mx-auto max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
-      <span class="brand-mark mx-auto !h-14 !w-14 !rounded-2xl">${icon('layers', 'h-7 w-7')}</span>
-      <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">Selamat datang di Gitara</h1>
-      <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500">Kelola konten banyak situs statis langsung dari browser. Tambahkan workspace berisi owner, nama repo, dan Fine-Grained PAT untuk mulai.</p>
-      <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
-        <button type="button" class="btn btn-primary btn-lg" data-action="open-add-workspace">${icon('plus', 'h-4 w-4')}<span>Tambah Website Pertama</span></button>
+    root.innerHTML = `<section class="start">
+      <div class="intro">
+        <div class="kicker">Ruang kerja</div>
+        <h1>Hubungkan website<br>pertamamu<span>.</span></h1>
+        <p>Pilih repositori GitHub untuk mengedit teks, gambar, dan dokumen langsung dari Gitara.</p>
+        <button class="btn btn-primary" data-action="open-add-workspace">${icon('plus','w-5 h-5')} Tambah website</button>
       </div>
-      <p class="mt-4 text-[11px] text-slate-400">Sudah punya backup? Gunakan tombol <span class="font-semibold text-slate-500">Import</span> di header.</p>
-    </section>`;
+      <svg class="folder-art" viewBox="0 0 360 270" fill="none" aria-hidden="true">
+        <defs><pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#62665e"/></pattern></defs>
+        <rect width="360" height="270" fill="url(#dots)" opacity=".55"/>
+        <g stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 174H46Q62 174 62 157V97Q62 80 78 80H332M192 216V245H294" stroke="#91958d" stroke-dasharray="5 6"/>
+          <g stroke="#fada74" stroke-width="2"><circle cx="17" cy="174" r="5" fill="#191a1c"/><circle cx="332" cy="80" r="5" fill="#191a1c"/><path d="M293 237v16m-8-8h16M44 30v14m-7-7h14"/></g>
+          <g transform="rotate(-7 175 150)" stroke="#101112" stroke-width="3">
+            <path d="M89 210 74 83Q73 74 82 74H141L157 93H264Q273 93 273 104V213Z" fill="#c99b31"/>
+            <g transform="rotate(15 192 131)">
+              <rect x="138" y="39" width="137" height="157" rx="7" fill="#999e97"/>
+              <path d="M162 60h84m-84 13h84" stroke="#484b47"/>
+            </g>
+            <rect x="111" y="53" width="139" height="143" rx="7" fill="#f2efe4"/>
+            <path d="M128 71h31m-31 14h96m-96 11h70" stroke="#454842" stroke-width="4"/>
+            <circle cx="234" cy="69" r="5" fill="#ef825b"/>
+            <path d="M86 214V119Q86 110 96 110H162L176 126H294Q302 126 300 136L281 215Q279 223 270 223H96Q86 223 86 214Z" fill="#ffda60"/>
+            <path d="M98 120h58" stroke="#fff0a6" stroke-width="3"/>
+            <g stroke-width="4"><path d="M175 162v28m0-12q25 0 25-15"/><circle cx="175" cy="158" r="5"/><circle cx="200" cy="158" r="5"/><circle cx="175" cy="194" r="5"/></g>
+          </g>
+        </g>
+      </svg>
+    </section>
+    <section class="restore"><div>${icon('upload','w-5 h-5')}<div><b>Sudah punya backup?</b><p>Pulihkan daftar website dari file JSON Gitara.</p></div></div>
+    <button class="btn btn-secondary" data-action="restore">Impor backup</button></section>`;
   }
   function renderErrorView() {
     const root = $('view-root');
@@ -1934,15 +1595,15 @@
     const data = state.singleData && typeof state.singleData === 'object' ? state.singleData : {};
     const fieldsHtml = col.fields.map((field) => renderFieldHtml(field, data[field.key], { editor: 'single', span: true })).join('');
     root.innerHTML = `<section class="rounded-3xl border border-slate-200 bg-white shadow-sm">
-      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+      <div class="editor-head flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
         <div class="min-w-0">
-          <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">Data Tunggal</p>
+          <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">Konten</p>
           <h1 class="mt-1 flex flex-wrap items-center gap-2 text-xl font-extrabold tracking-tight text-slate-900">${escapeHtml(col.label)}<span id="single-dirty-badge" class="badge badge-amber hidden">Belum disimpan</span></h1>
           <p class="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-slate-500">${icon('file', 'h-3.5 w-3.5')} ${escapeHtml(col.file)}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" class="btn btn-secondary" data-action="single-reload">${icon('refresh', 'h-4 w-4')}<span>Muat Ulang</span></button>
-          <button type="submit" form="single-form" id="single-save" class="btn btn-primary" disabled>${icon('save', 'h-4 w-4')}<span>Simpan Perubahan</span></button>
+          <button type="button" class="btn btn-secondary" data-action="single-reload">${icon('refresh', 'h-4 w-4')}<span>Muat ulang</span></button>
+          <button type="submit" form="single-form" id="single-save" class="btn btn-primary" disabled>${icon('save', 'h-4 w-4')}<span>Simpan</span></button>
         </div>
       </div>
       <form id="single-form" data-editor="single" class="px-5 py-5 sm:px-6" autocomplete="off">
@@ -1953,6 +1614,27 @@
         </div>
       </form>
     </section>`;
+    if (col.fields.length > 6) {
+      const search=document.createElement('input');
+      search.type='search';search.className='input filter-fields';
+      search.placeholder='Cari kolom di '+col.label;
+      search.setAttribute('aria-label','Cari kolom');
+      search.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
+      const result=document.createElement('p');
+      result.className='field-hint';result.setAttribute('role','status');
+      const groups=Array.from(root.querySelectorAll('.field-group'));
+      search.oninput=()=>{
+        const term=search.value.toLowerCase().trim();
+        let count=0;
+        groups.forEach((group,i)=>{
+          const f=col.fields[i];
+          group.hidden=!(f.label+' '+f.key+' '+f.type+' '+(f.accept||'')).toLowerCase().includes(term);
+          if(!group.hidden)count++;
+        });
+        result.textContent=term?(count?count+' kolom ditemukan':'Tidak ada kolom yang cocok.'):'';
+      };
+      $('single-form').prepend(search,result);
+    }
     mountEditors(root);
     attachPreview($('single-form'), col, state.activeWorkspace?.liveUrl);
     updateDirtyUI();
@@ -2061,7 +1743,7 @@
         ? item[tagField.key].map((t) => String(t)).filter(Boolean) : [];
       const urlField = col.fields.find((f) => f.type === 'url');
       const url = urlField ? safeHttpUrl(item[urlField.key]) : '';
-      return `<div class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-slate-300 sm:flex-row sm:items-center">
+      return `<div class="record flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-slate-300 sm:flex-row sm:items-center">
         ${imgField ? `<div class="h-16 w-full shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 sm:w-24">${renderImagePreviewHtml(item[imgField.key])}</div>` : ''}
         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[11px] font-bold text-slate-500">${index + 1}</span>
         <div class="min-w-0 flex-1">
@@ -2079,16 +1761,16 @@
       </div>`;
     }).join('');
     root.innerHTML = `<section class="rounded-3xl border border-slate-200 bg-white shadow-sm">
-      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+      <div class="editor-head flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
         <div class="min-w-0">
-          <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">Koleksi Daftar</p>
+          <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">Daftar</p>
           <h1 class="mt-1 flex flex-wrap items-center gap-2 text-xl font-extrabold tracking-tight text-slate-900">${escapeHtml(col.label)}<span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500">${list.length} item</span><span id="list-dirty-badge" class="badge badge-amber hidden">Belum disimpan</span></h1>
           <p class="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-slate-500">${icon('file', 'h-3.5 w-3.5')} ${escapeHtml(col.file)}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" class="btn btn-secondary" data-action="list-reload">${icon('refresh', 'h-4 w-4')}<span>Muat Ulang</span></button>
-          <button type="button" class="btn btn-secondary" data-action="list-add">${icon('plus', 'h-4 w-4')}<span>Tambah Item</span></button>
-          <button type="button" id="list-save" class="btn btn-primary" data-action="list-save" disabled>${icon('save', 'h-4 w-4')}<span>Simpan Perubahan</span></button>
+          <button type="button" class="btn btn-secondary" aria-label="Muat ulang" data-action="list-reload">${icon('refresh', 'h-4 w-4')}<span>Muat ulang</span></button>
+          <button type="button" class="btn btn-secondary" data-action="list-add">${icon('plus', 'h-4 w-4')}<span>Tambah</span></button>
+          <button type="button" id="list-save" class="btn btn-primary" data-action="list-save" disabled>${icon('save', 'h-4 w-4')}<span>Simpan</span></button>
         </div>
       </div>
       <div class="px-5 py-5 sm:px-6">
@@ -2213,7 +1895,7 @@
     state.dirty = true;
     closeItemDialog(true);
     renderView();
-    log(`Item ${col.label} ${editing ? 'diperbarui' : 'ditambahkan'} di layar. Klik Simpan Perubahan untuk commit ke ${col.file}.`, 'info');
+    log(`Item ${col.label} ${editing ? 'diperbarui' : 'ditambahkan'} di layar. Klik Simpan untuk commit ke ${col.file}.`, 'info');
   }
   function deleteListItem(index) {
     if (state.savingSingle || !state.cms || !state.collection) return;
@@ -2226,7 +1908,7 @@
     state.listData = list.filter((_, i) => i !== index);
     state.dirty = true;
     renderView();
-    log(`Item "${title}" ditandai dihapus. Klik Simpan Perubahan untuk commit ke ${col.file}.`, 'info');
+    log(`Item "${title}" ditandai dihapus. Klik Simpan untuk commit ke ${col.file}.`, 'info');
   }
   function moveItem(index, delta) {
     if (state.savingSingle || !state.cms || !state.collection) return;
@@ -2239,7 +1921,7 @@
     state.listData = next;
     state.dirty = true;
     renderView();
-    log(`Urutan ${col.label} diubah di layar. Klik Simpan Perubahan untuk commit ke ${col.file}.`, 'info');
+    log(`Urutan ${col.label} diubah di layar. Klik Simpan untuk commit ke ${col.file}.`, 'info');
   }
 
   /* ---------- Workflow panel ---------- */
@@ -2261,7 +1943,7 @@
         <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm">${icon('zap', 'h-5 w-5')}</span>
         <p class="mt-3 text-sm font-bold text-slate-700">Belum ada workflow yang bisa dipicu</p>
         <p class="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">Pastikan repo target punya file <span class="font-mono">.github/workflows/*.yml</span> dengan trigger <span class="font-mono">workflow_dispatch</span> di branch <span class="font-mono">${escapeHtml((ws && ws.branch) || 'main')}</span>. Workflow tanpa trigger itu dan workflow bawaan GitHub tidak ditampilkan.</p>
-        <button type="button" class="btn btn-secondary mt-4" data-action="workflow-refresh">${icon('refresh', 'h-4 w-4')}<span>Muat Ulang</span></button>
+        <button type="button" class="btn btn-secondary mt-4" data-action="workflow-refresh">${icon('refresh', 'h-4 w-4')}<span>Muat ulang</span></button>
       </div>`;
     } else {
       const selected = state.workflows.find((w) => String(w.id) === String(state.workflowId)) || state.workflows[0];
@@ -2291,13 +1973,13 @@
       </div>`;
     }
     root.innerHTML = `<section class="rounded-3xl border border-slate-200 bg-white shadow-sm">
-      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+      <div class="editor-head flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
         <div class="min-w-0">
           <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">Otomasi</p>
           <h1 class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">Deploy &amp; Workflow</h1>
           <p class="mt-1 text-xs leading-relaxed text-slate-500">Repo <span class="font-mono text-[11px]">${escapeHtml(ws ? `${ws.owner}/${ws.repo}` : '')}</span> · branch <span class="font-mono text-[11px]">${escapeHtml((ws && ws.branch) || 'main')}</span></p>
         </div>
-        <button type="button" class="btn btn-secondary" data-action="workflow-refresh" ${state.workflowsLoading ? 'disabled' : ''}>${icon('refresh', 'h-4 w-4')}<span>Muat Ulang</span></button>
+        <button type="button" class="btn btn-secondary" data-action="workflow-refresh" ${state.workflowsLoading ? 'disabled' : ''}>${icon('refresh', 'h-4 w-4')}<span>Muat ulang</span></button>
       </div>
       <div class="px-5 py-5 sm:px-6">${content}</div>
     </section>`;
@@ -2573,6 +2255,7 @@
     const actionEl = t.closest('[data-action]');
     if (!actionEl || actionEl.disabled) return;
     switch (actionEl.dataset.action) {
+      case 'restore': $('import-file').click(); break;
       case 'open-add-workspace': openWorkspaceModal(); break;
       case 'open-manage-workspace': openWorkspaceModal({ editingId: state.activeId || null }); break;
       case 'retry-view': retryCurrentView(); break;
@@ -2614,6 +2297,15 @@
 
   /* ---------- Global events & init ---------- */
   function bindGlobalEvents() {
+    const sheet=$('collection-sheet');
+    $('open-nav').onclick=()=>{sheet.showModal();sheet.querySelector('.is-active')?.focus()};
+    $('close-nav').onclick=()=>sheet.close();
+    sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.closest('[data-key]'))sheet.close()});
+    document.addEventListener('click',e=>{
+      if(!e.target.closest('#backup summary'))$('backup').open=false;
+    });
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')$('backup').open=false});
+    matchMedia('(min-width:1024px)').addEventListener('change',()=>sheet.close());
     const select = $('workspace-select');
     if (select) select.addEventListener('change', handleWorkspaceSelectChange);
     const manageBtn = $('btn-manage-workspace');
@@ -2652,7 +2344,7 @@
     const onNavClick = (e) => {
       const t = e.target instanceof Element ? e.target : null;
       const btn = t ? t.closest('.nav-item[data-key]') : null;
-      if (btn) openKey(btn.dataset.key);
+      if (btn) { openKey(btn.dataset.key); if(state.activeKey===btn.dataset.key)window.scrollTo(0,0); }
     };
     const sidebar = $('sidebar');
     if (sidebar) sidebar.addEventListener('click', onNavClick);
