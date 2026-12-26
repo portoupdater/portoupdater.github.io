@@ -2,7 +2,7 @@
  * GitCMS - Universal Static Site Git-Based Micro-Framework
  * One-to-Many Cross-Repo Edition
  *
- * Dipakai sebagai Admin Engine (dengan PAT) di portoupdater.github.io
+ * Dipakai sebagai Admin Engine (dengan PAT) di gitaracms.github.io
  * maupun sebagai Public Reader (tanpa PAT) di website portofolio target.
  */
 const writeRepoCache = new Map();
@@ -213,11 +213,16 @@ export class GitCMS {
    * Gunakan isPublic = true pada website portofolio agar tidak butuh PAT & melewati limit API.
    */
   async getJSON(path, isPublic = false) {
+    const raw = await this.getText(path, isPublic);
+    return raw === null ? null : JSON.parse(raw);
+  }
+
+  async getText(path, isPublic = false) {
     if (isPublic) {
       const cacheBuster = `?t=${Date.now()}`;
       const res = await fetch(`./${path}${cacheBuster}`);
       if (!res.ok) return null;
-      return await res.json();
+      return await res.text();
     }
 
     const url = `${this.apiBase}/repos/${this.owner}/${this.repo}/contents/${path}?ref=${this.branch}&t=${Date.now()}`;
@@ -228,14 +233,19 @@ export class GitCMS {
 
     const data = await res.json();
     this.shaCache.set(path, data.sha);
-    return JSON.parse(this._decodeBase64(data.content));
+    if (data.encoding !== 'base64' || typeof data.content !== 'string') throw new Error('File tidak tersedia atau terlalu besar.');
+    return this._decodeBase64(data.content);
   }
 
   /**
    * Menyimpan objek JS sebagai file JSON ke repositori target (Create / Update otomatis)
    */
   async saveJSON(path, jsonData, commitMessage = `chore(cms): update ${path}`, {createOnly = false} = {}) {
-    const content = this._encodeBase64(JSON.stringify(jsonData, null, 2));
+    return this.saveText(path, JSON.stringify(jsonData, null, 2), commitMessage, {createOnly});
+  }
+
+  async saveText(path, text, commitMessage = `chore(cms): update ${path}`, {createOnly = false} = {}) {
+    const content = this._encodeBase64(text);
     const body = {
       message: commitMessage,
       content,
